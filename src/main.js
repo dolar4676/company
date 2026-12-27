@@ -19,7 +19,12 @@ $$('.sound').forEach(b => b.addEventListener('click', () => { const v = document
 const watch = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting: on }) => {
   if (on) { seen.add(v); if (!calm || !v.muted) play(v); } else { seen.delete(v); if (!v.muted) voice(v, false); v.pause(); }
 }), { threshold: .15 });
-vids.forEach(v => watch.observe(v));
+vids.forEach(v => {
+  watch.observe(v);
+  // إذا انقطع التحميل: نعيده من مكانه، ثلاث مرات على الأكثر
+  let tries = 0;
+  v.addEventListener('error', () => { if (tries++ > 2) return; const at = v.currentTime; setTimeout(() => { v.addEventListener('loadeddata', () => { v.currentTime = at; }, { once: true }); v.load(); if (seen.has(v) && (!calm || !v.muted)) play(v); }, 600 * tries); });
+});
 document.addEventListener('visibilitychange', () => { if (document.hidden) vids.forEach(v => v.pause()); else seen.forEach(v => (!calm || !v.muted) && play(v)); });
 
 /* ── ظهور البطاقات ── */
