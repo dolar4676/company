@@ -1,16 +1,14 @@
 {
-  "name": "waw-alamro",
+  "name": "majlis-faisal",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "words": "node tools/words.mjs"
   },
   "devDependencies": {
     "vite": "^7.0.0"
-  },
-  "dependencies": {
-    "three": "^0.180.0"
   }
 }

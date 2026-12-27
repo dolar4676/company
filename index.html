@@ -5,65 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مجلس فيصل | كل مواقعه في مكان واحد</title>
 <meta name="description" content="منصة عبدالله، ومنصة شريفة، وكتاب فهد، ودليل المناهج، والوجيز، وبقية مواقع فيصل في مكان واحد.">
-<meta name="theme-color" content="#060f1c">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_SA">
 <meta property="og:title" content="مجلس فيصل">
-<meta property="og:description" content="حيّاكم الله، الباب مفتوح. كل مواقع فيصل في مكان واحد.">
+<meta property="og:description" content="كل مواقع فيصل في صفحة واحدة، ولكل موقع بطاقة تعرّفك به.">
 <meta property="og:url" content="https://majlisfaisal.vercel.app/">
 <meta property="og:image" content="https://majlisfaisal.vercel.app/og.jpg">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<link rel="preload" href="/fonts/kufam-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/src/style.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<a class="skip" href="#doors">تخطَّ إلى المواقع</a>
-<canvas id="sky" aria-hidden="true"></canvas>
-
-<header class="bar">
-  <a class="mark" href="#top" aria-label="مجلس فيصل، أعلى الصفحة"><svg viewBox="0 0 100 172" aria-hidden="true"><path fill-rule="evenodd" d="M2 172 6 26v-8h7v-6h6l5-10 5 10h6v6h4v-6h6l5-10 5 10h6v6h4v-6h6l5-10 5 10h6v6h7v8l4 146H76V48H24v124zM30 172V54l16 12v106z"/></svg><span>مجلس فيصل</span></a>
-  <a class="pill" href="#doors">المواقع</a>
-</header>
-
-<main id="top">
-  <section class="gate" aria-label="البداية">
-    <div class="pin">
-      <div class="hero">
-        <h1>مجلس فيصل</h1>
-        <p class="lead">حيّاكم الله، الباب مفتوح.</p>
-        <p class="sub">كل مواقعي في مكان واحد.</p>
-        <div class="acts">
-          <a class="btn" href="#doors">ادخل المواقع</a>
-          <button class="btn ghost" id="playShela" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.500z"/></svg>شغّل الشيلة</button>
-        </div>
-      </div>
-      <div class="shela" id="shela">
-        <div class="shela-bg" aria-hidden="true"></div>
-        <div class="shot"><video id="v-shela" src="/media/shela.mp4" poster="/media/shela.jpg" muted loop playsinline preload="metadata" aria-label="فيديو شيلة العمرو"></video></div>
-        <div class="shela-tx">
-          <h2>شيلة العمرو</h2>
-          <blockquote><p>والعمرو ربعي هلي، للكرم والمرجلة</p></blockquote>
-          <button class="btn sound" type="button" data-for="v-shela" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="wave" d="M15 8.800a4.500 4.500 0 0 1 0 6.400M17.500 6.200a8.200 8.200 0 0 1 0 11.600"/></svg><span>اسمعها من أولها</span></button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="doors" id="doors" tabindex="-1">
-    <h2>تفضّلوا من أي باب</h2>
-    <p class="hint">كل باب يفتح لك موقعًا.</p>
-    <ul class="line" id="line"></ul>
-  </section>
-
-  <div id="sites"></div>
-</main>
-
-<footer class="end">
-  <p class="joke">ليست شركة قابضة.<br>لكنها قابضة على <span id="count"></span>.</p>
-  <a class="btn" href="https://sayarat-khaled.pages.dev">ارجع للعبة</a>
-</footer>
+<!--page-->
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
