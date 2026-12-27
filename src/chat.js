@@ -1,0 +1,51 @@
+// «اللسيباوي AI»: المحادثة هنا، والرد من خادم موقع العائلة (vercel.json يوصل الطلب إليه).
+import { SITES } from './sites.js';
+import { live } from './now.js';
+
+const HELLO = ['شبّيك لبّيك، اللسيباوي AI بين يديك.', 'هلا وغلا فيك! أنا اللسيباوي AI، خادم لأفراد عائلة العمرو.', 'يا مرحب! اسألني عن العائلة أو أي شيء ثاني.', 'حيّاك الله! تفضّل، وش أقدر أسوي لك؟'];
+const place = () => `معلومات لك قبل أن نبدأ، لا تذكرها إلا إذا سُئلت عنها:
+- المحادثة داخل صفحة «مجلس فيصل»، وليست داخل موقع العائلة. موقع العائلة متوقف حاليًا، فلا تُحِل أحدًا إلى أقسامه.
+- فقط إذا سُئلت عن نسب شخص أو قرابة لا تعرفها، قل إنها غير متوفرة عندك هنا، ولا تخمّن.
+- ${live()} هذه الأوقات هي الصحيحة، فاعتمدها وحدها إذا سُئلت عن الصلاة أو الوقت، واترك أي رقم غيرها.
+- في الصفحة شيلة العمرو، وأوقات الصلاة والطقس، وهذه المواقع:
+${SITES.map(s => `${s.name}: ${s.what}. ${s.url}`).join('\n')}
+- رحّبنا بالسائل، فلا تكرر الترحيب ولا التعريف بنفسك، وادخل في الجواب مباشرة. لا تفترض أن السائل رجل أو امرأة.
+- الألغاز تكون عامة خفيفة، ولا تذكر حلها إلا إذا طُلب.
+- اكتب نصًا عاديًا قصيرًا بلا علامات تنسيق.`;
+const FAMILY = /عمرو|لسيب|السيب|عائل|عايل|نقرة|شمر|شمّر|سنجار|جدّ?[يناه]|نسب|أصل|اصل|ديرة|مضافة|فريق/;
+const clean = s => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, '').replace(/^\s*[*-]\s+/gm, '• ').trim();
+
+export function startChat(calm) {
+  const $ = s => document.querySelector(s), log = $('#log'), form = $('#say'), box = $('#q'), asks = $('#asks');
+  const hello = HELLO[Math.floor(Math.random() * HELLO.length)], past = [];
+  let busy = false;
+  const down = () => { log.scrollTop = log.scrollHeight; };
+  const add = (who, text) => { const p = document.createElement('p'); p.className = 'say ' + who; p.dir = 'auto'; p.textContent = text; log.append(p); down(); return p; };
+  add('him', hello);
+  const link = p => { const bits = p.textContent.split(/(https:\/\/[\w./-]*[\w/-])/); if (bits.length > 1) p.replaceChildren(...bits.map((b, i) => i % 2 ? Object.assign(document.createElement('a'), { href: b, textContent: b.replace('https://', ''), dir: 'ltr' }) : b)); };
+
+  async function type(p, text) {
+    if (calm) { p.textContent = text; return down(); }
+    const step = Math.max(1, Math.ceil(text.length / 110));
+    for (let i = step; i < text.length + step; i += step) { p.textContent = text.slice(0, i); down(); await new Promise(r => setTimeout(r, 18)); }
+  }
+  async function ask(q) {
+    q = q.trim(); if (!q || busy) return;
+    busy = true; form.classList.add('busy'); asks.hidden = true; box.value = ''; add('me', q);
+    const wait = add('him wait', FAMILY.test(q) ? 'يبحث في معلومات العائلة' : 'يفكّر في الجواب');
+    let reply = '', why = 'ما وصل سؤالك. تأكد من الإنترنت وجرّب مرة ثانية.';
+    try {
+      const r = await fetch('/api/laseebawi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(45000),
+        body: JSON.stringify({ message: q, history: [{ role: 'user', text: place() }, { role: 'model', text: hello }, ...past.slice(-10)] }) });
+      if (r.status === 429) why = 'كثرت الأسئلة على اللسيباوي الآن. جرّب بعد دقيقتين.';
+      else if (!r.ok) why = 'اللسيباوي ما قدر يرد الآن. جرّب بعد قليل.';
+      else reply = clean((await r.json()).reply || '');
+    } catch { /* يبقى سبب انقطاع الإنترنت */ }
+    wait.remove();
+    if (reply) { past.push({ role: 'user', text: q }, { role: 'model', text: reply }); const p = add('him', ''); p.ariaBusy = 'true'; await type(p, reply); link(p); down(); p.ariaBusy = 'false'; }
+    else { add('him bad', why); if (!box.value) box.value = q; }
+    busy = false; form.classList.remove('busy');
+  }
+  form.addEventListener('submit', e => { e.preventDefault(); ask(box.value); });
+  asks.addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(b.dataset.q); });
+}

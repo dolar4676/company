@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [{ "source": "/api/laseebawi", "destination": "https://amr-orpin.vercel.app/api/laseebawi" }]
+}

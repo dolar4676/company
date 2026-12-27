@@ -15,8 +15,11 @@ const page = {
   },
 };
 
+const proxy = { '/api': { target: 'https://amr-orpin.vercel.app', changeOrigin: true } }; // للتجربة على الجهاز؛ على الموقع يقوم بها vercel.json
+
 export default defineConfig({
   base: './', // مسارات نسبية: تعمل على أي رابط أو مجلد
   build: { target: 'es2022' },
+  preview: { proxy }, server: { proxy },
   plugins: [page],
 });
