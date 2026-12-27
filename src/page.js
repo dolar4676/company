@@ -20,7 +20,7 @@ export function render(words, missing = () => {}) {
     : s.game ? img('game-d', 1600, 900)
     : s.book ? `<span class="book">${img('fahad-cover', 520, 739)}</span>`
     : `<span class="phone">${img(s.id + '-m', 620, 1342)}</span>`;
-  const card = s => `<li class="card${s.wide ? ' wide' : ''}${s.game ? ' game' : ''}${s.video ? ' film' : ''}" id="${s.id}">
+  const card = s => `<li class="card${s.game ? ' game' : ''}${s.video ? ' film' : ''}" id="${s.id}">
   <div class="media" style="--c:${s.color}">${media(s)}</div>
   <div class="body">
     <div class="head"><img class="logo" src="/icons/${s.id}.webp" width="128" height="128" alt=""><h3>${t(s.name, 'b')}</h3></div>
@@ -34,7 +34,6 @@ export function render(words, missing = () => {}) {
   <div class="stage"><div class="intro">
     <h1>${t('مجلس فيصل', 'b')}</h1>
     <p class="lead">${t(COUNT + '، كلها في هذه الصفحة.')}</p>
-    <p class="sub">${t('انزل تحت، وتلقى لكل موقع بطاقة تعرّفك به.')}</p>
     <a class="down" href="#sites" aria-label="انزل إلى المواقع"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13.500M6 13l6 6 6-6"/></svg></a>
   </div>
   <figure class="shela film">${video('shela', 'فيديو شيلة العمرو')}${sound('shela', 'شغّل الشيلة بالصوت', 'main')}</figure></div>
