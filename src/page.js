@@ -31,6 +31,8 @@ export function render(words, missing = () => {}) {
   </div></li>`;
 
   const arrow = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13.500M6 13l6 6 6-6"/></svg>';
+  const ic = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const down = ic('<path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 20h14"/>'), cross = ic('<path d="M6 6l12 12M18 6 6 18"/>'), share = ic('<path d="M12 15V3.500M8 7l4-3.500L16 7M8 10.500H6v10h12v-10h-2"/>'), plus = ic('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>'), tick = ic('<path d="M5 12.500l4.500 4.500L19 7.500"/>'), dots = ic('<path d="M12 5.500v.01M12 12v.01M12 18.500v.01" stroke-width="3.500"/>'), compassIcon = ic('<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>');
   const chevron = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const sun = '<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.200M12 19.300v2.200M2.500 12h2.200M19.300 12h2.200M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M18.700 5.300l-1.600 1.600M6.900 17.100l-1.600 1.600"/>', cloud = y => `<path d="M7 ${y}h10a4 4 0 0 0 .5-7.960A6 6 0 0 0 6 ${y - 7.6}A3.900 3.900 0 0 0 7 ${y}z"/>`;
   const skies = Object.entries({ sun, moon: '<path d="M20 14.500A8.300 8.300 0 0 1 9.500 4a8.300 8.300 0 1 0 10.500 10.500z"/>', cloud: cloud(18), rain: cloud(15) + '<path d="M8.500 18l-1 3M12.500 18l-1 3M16.500 18l-1 3"/>' }).map(([k, d]) => `<svg class="ic ${k}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`).join('');
@@ -57,7 +59,7 @@ export function render(words, missing = () => {}) {
       <button class="btn" type="button" id="imsak-go" aria-expanded="false" aria-controls="imsak">${t('إمساكية رمضان')}${chevron}</button>
       <svg class="crescent" viewBox="0 0 100 100" aria-hidden="true"><path d="M62 8a44 44 0 1 0 30 58A36 36 0 0 1 62 8z"/></svg></article>
     <div id="imsak" hidden></div>
-    <article class="tile qibla"><h3>${t('القبلة')}</h3>
+    <article class="tile qibla" id="qibla"><h3>${t('القبلة')}</h3>
       <div class="ring"><svg id="dial" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M60 ${a % 90 ? 9 : 8}v${a % 90 ? 4 : 8}" transform="rotate(${a} 60 60)"/>`).join('')}<path class="north" d="M60 16l5 9h-10z"/><g id="needle"><path class="hand" d="M60 60V38"/><rect class="kaaba" x="50" y="20" width="20" height="20" rx="2"/><path class="belt" d="M50 26.500h20"/></g><circle class="pin" cx="60" cy="60" r="3.500"/></svg></div>
       <p class="mid" id="q-say" aria-live="polite"></p><p id="q-sub"></p><button class="btn" type="button" id="q-go" hidden>${t('شغّل البوصلة')}</button></article>
     <article class="tile"><h3>${t('قريبًا')}</h3><ul id="soon"></ul></article>
@@ -82,7 +84,25 @@ export function render(words, missing = () => {}) {
 </section>
 </main>
 <footer class="end">
+  <button class="btn main" type="button" id="install" hidden>${down}${t('ثبّت التطبيق')}</button>
   <a class="mail" href="mailto:${EMAIL}" aria-label="راسلني على البريد" title="راسلني"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.500 7 8.500 6 8.500-6"/></svg></a>
 </footer>
+<aside id="bar" hidden aria-label="تثبيت التطبيق"><img src="/icon.svg" width="48" height="48" alt=""><p>${t('مجلس فيصل', 'b')}<span>${t('ثبّته على جوالك')}</span></p>
+  <button class="btn main" type="button" id="bar-go">${t('تثبيت')}</button><button type="button" id="bar-x" aria-label="إغلاق">${cross}</button></aside>
+<dialog id="steps" aria-labelledby="steps-t"><div class="sheet">
+  <div class="sheet-top"><img src="/icon.svg" width="56" height="56" alt=""><h2 id="steps-t">${t('ثبّت مجلس فيصل', 'b')}</h2><button class="shut" type="button" aria-label="إغلاق">${cross}</button></div>
+  <ol class="for-ios">
+    <li class="safari">${compassIcon}<p>${t('افتح الصفحة في متصفح سفاري')}</p></li>
+    <li>${share}<p>${t('اضغط زر المشاركة')}<small>${t('إذا ما شفته، اضغط زر النقاط الثلاث أولًا')}</small></p></li>
+    <li>${plus}<p>${t('اختر «إضافة إلى الشاشة الرئيسية»')}<small>${t('انزل في القائمة حتى تجدها')}</small></p></li>
+    <li>${tick}<p>${t('اضغط «إضافة»')}</p></li>
+  </ol>
+  <ol class="for-android">
+    <li>${dots}<p>${t('افتح قائمة المتصفح')}<small>${t('النقاط الثلاث')}</small></p></li>
+    <li>${plus}<p>${t('اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»')}</p></li>
+    <li>${tick}<p>${t('أكّد التثبيت')}</p></li>
+  </ol>
+  <button class="btn main shut" type="button">${t('تمام')}</button>
+</div></dialog>
 <template id="ink">${INK.map(w => `<i data-w="${w}">${one(w, 'm')}</i>`).join('')}</template>`;
 }

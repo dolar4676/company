@@ -14,9 +14,14 @@
 <meta property="og:url" content="https://majlisfaisal.vercel.app/">
 <meta property="og:image" content="https://majlisfaisal.vercel.app/og.jpg">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="apple-touch-icon" href="/app/apple-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="application-name" content="مجلس فيصل">
+<meta name="apple-mobile-web-app-title" content="مجلس فيصل">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="/src/style.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e;dispatchEvent(new Event('bip'))})</script>
 </head>
 <body>
 <!--page-->

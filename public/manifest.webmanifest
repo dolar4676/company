@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "مجلس فيصل",
+  "short_name": "مجلس فيصل",
+  "description": "كل مواقع فيصل في مكان واحد، ومعها أوقات الصلاة في اللسيب ورمضان والقبلة واللسيباوي AI.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a1220",
+  "theme_color": "#0a1220",
+  "icons": [
+    { "src": "/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/app/shot-1.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "شيلة العمرو في بداية الصفحة" },
+    { "src": "/app/shot-2.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "أوقات الصلاة ورمضان في اللسيب" }
+  ],
+  "shortcuts": [
+    { "name": "أوقات الصلاة", "url": "/#now", "icons": [{ "src": "/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "القبلة", "url": "/#qibla", "icons": [{ "src": "/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "اللسيباوي AI", "url": "/#ask", "icons": [{ "src": "/app/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
