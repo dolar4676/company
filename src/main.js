@@ -1,5 +1,7 @@
 import { startNow } from './now.js';
 import { startSeason } from './season.js';
+import { startFire } from './fire.js';
+import { startCoffee } from './coffee.js';
 import { startInstall } from './install.js';
 import { startChat } from './chat.js';
 
@@ -7,7 +9,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ── الفيديو: صامت حين يظهر، وبالصوت حين تطلبه، وواحد فقط له صوت ── */
-const vids = $$('video'), seen = new Set(), btn = v => $(`.sound[data-for="${v.id}"]`);
+const vids = $$('.film video'), seen = new Set(), btn = v => $(`.sound[data-for="${v.id}"]`);
 const play = v => v.play().catch(() => {});
 function voice(v, on) {
   if (on) { vids.forEach(o => o !== v && voice(o, false)); v.currentTime = 0; }
@@ -25,10 +27,5 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) vids.
 const rise = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rise.unobserve(e.target); } }));
 $$('.card').forEach(e => rise.observe(e));
 
-/* ── ضوء البداية: صورة مصغّرة من الشيلة تكبّرها الصفحة وتموّهها، فتتغيّر الألوان معها ── */
-const glow = $('#glow'), g = glow.getContext('2d'), shela = $('#v-shela'), still = new Image();
-const paint = src => { try { g.drawImage(src, 0, 0, 24, 24); } catch { /* الإطار لم يجهز بعد */ } };
-still.onload = () => paint(still); still.src = shela.poster;
-setInterval(() => { if (!document.hidden && !shela.paused && shela.readyState > 1) { g.globalAlpha = .12; paint(shela); g.globalAlpha = 1; } }, 80);
-
+startFire(calm); startCoffee(() => vids.forEach(v => v.muted || voice(v, false)));
 startNow(); startSeason(); startChat(calm); startInstall();

@@ -16,7 +16,7 @@
     { "src": "/app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "screenshots": [
-    { "src": "/app/shot-1.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "شيلة العمرو في بداية الصفحة" },
+    { "src": "/app/shot-1.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "المجلس في بداية الصفحة" },
     { "src": "/app/shot-2.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "أوقات الصلاة ورمضان في اللسيب" }
   ],
   "shortcuts": [

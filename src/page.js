@@ -14,7 +14,7 @@ export function render(words, missing = () => {}) {
   const speaker = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15 8.800a4.500 4.500 0 0 1 0 6.400M17.500 6.200a8.200 8.200 0 0 1 0 11.600"/></svg>';
   const playing = '<svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg>';
   const sound = (id, label, c = '') => `<button class="btn sound ${c}" type="button" data-for="v-${id}" aria-pressed="false"><span class="off">${playing}${t(label)}</span><span class="on">${speaker}${t('اكتم الصوت')}</span></button>`;
-  const video = (id, name) => `<video id="v-${id}" src="/media/${id}.mp4" poster="/media/${id}.jpg" muted loop playsinline preload="${id === 'shela' ? 'metadata' : 'none'}" aria-label="${name}"${id === 'shela' ? ' width="720" height="1280"' : ''}></video>`;
+  const video = (id, name) => `<video id="v-${id}" src="/media/${id}.mp4${id === 'shela' ? '#t=7.1' : ''}" poster="/media/${id}.jpg" muted loop playsinline preload="${id === 'shela' ? 'metadata' : 'none'}" aria-label="${name}"${id === 'shela' ? ' width="720" height="1280"' : ''}></video>`;
   const img = (src, w, h) => `<img src="/shots/${src}.webp" width="${w}" height="${h}" alt="" loading="lazy" decoding="async">`;
 
   const media = s => s.video ? video(s.id, s.video) + sound(s.id, 'شغّله بالصوت', 'glass')
@@ -33,16 +33,18 @@ export function render(words, missing = () => {}) {
   const arrow = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13.500M6 13l6 6 6-6"/></svg>';
   const ic = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const down = ic('<path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 20h14"/>'), cross = ic('<path d="M6 6l12 12M18 6 6 18"/>'), share = ic('<path d="M12 15V3.500M8 7l4-3.500L16 7M8 10.500H6v10h12v-10h-2"/>'), plus = ic('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>'), tick = ic('<path d="M5 12.500l4.500 4.500L19 7.500"/>'), dots = ic('<path d="M12 5.500v.01M12 12v.01M12 18.500v.01" stroke-width="3.500"/>'), compassIcon = ic('<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>');
+  const finjan = ic('<path d="M5 10h14l-2.600 8.200a2 2 0 0 1-1.900 1.300H9.500a2 2 0 0 1-1.900-1.300z"/><path d="M9.500 7c-1-1.300 1-2.200 0-3.800M14.500 7c-1-1.300 1-2.200 0-3.800"/>');
   const chevron = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const sun = '<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.200M12 19.300v2.200M2.500 12h2.200M19.300 12h2.200M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M18.700 5.300l-1.600 1.600M6.900 17.100l-1.600 1.600"/>', cloud = y => `<path d="M7 ${y}h10a4 4 0 0 0 .5-7.960A6 6 0 0 0 6 ${y - 7.6}A3.900 3.900 0 0 0 7 ${y}z"/>`;
   const skies = Object.entries({ sun, moon: '<path d="M20 14.500A8.300 8.300 0 0 1 9.500 4a8.300 8.300 0 1 0 10.500 10.500z"/>', cloud: cloud(18), rain: cloud(15) + '<path d="M8.500 18l-1 3M12.500 18l-1 3M16.500 18l-1 3"/>' }).map(([k, d]) => `<svg class="ic ${k}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`).join('');
 
   return `<main>
-<section class="hero" id="top"><canvas id="glow" width="24" height="24" aria-hidden="true"></canvas>
+<section class="hero" id="top">
+  <div class="scene"><picture><source media="(min-width: 600px)" srcset="/scene/wide.webp"><img src="/scene/tall.webp" width="1080" height="1720" alt="بيت شعر وجلسة عربية حول النار في ليلة مليئة بالنجوم" fetchpriority="high"></picture><canvas id="fire" aria-hidden="true"></canvas></div>
   <div class="stage"><div class="intro">
-    <h1>${t('مجلس فيصل', 'b')}</h1>
-    <p class="lead">${t(COUNT + '، كلها في هذه الصفحة.')}</p>
-    <a class="down" href="#now" aria-label="انزل إلى بقية الصفحة"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13.500M6 13l6 6 6-6"/></svg></a>
+    <div><h1>${t('مجلس فيصل', 'b')}</h1>
+    <p class="lead">${t(COUNT + '، كلها في هذه الصفحة.')}</p></div>
+    <div class="calls"><button class="btn cream" type="button" id="coffee-go">${finjan}${t('اقلط، القهوة جاهزة')}</button><a class="down" href="#now" aria-label="انزل إلى بقية الصفحة">${arrow}</a></div>
   </div>
   <figure class="shela film">${video('shela', 'فيديو شيلة العمرو')}${sound('shela', 'شغّل الشيلة', 'main')}</figure></div>
 </section>
@@ -104,5 +106,9 @@ export function render(words, missing = () => {}) {
   </ol>
   <button class="btn main shut" type="button">${t('تمام')}</button>
 </div></dialog>
+<dialog id="coffee" aria-label="قهوة الضيف"><div class="pour"><video id="v-coffee" src="/media/coffee.mp4" poster="/media/coffee.jpg" width="640" height="800" playsinline preload="none" aria-label="دلة تصب القهوة في الفنجال"></video><img class="dry" src="/media/coffee.jpg" width="640" height="800" alt="" loading="lazy"><i class="steam"></i><i class="steam"></i><button class="shut" type="button" aria-label="إغلاق">${cross}</button></div>
+  <div class="cup"><div aria-live="polite">${[[1, 'فنجال الضيف', 'حيّاك الله في مجلس فيصل'], [2, 'فنجال الكيف', 'شكل القهوة أعجبتك'], [3, 'فنجال السيف', 'الحين صرت منّا وفينا'], [4, 'فنجال زيادة', 'زادك الله من فضله'], ['done', 'بالعافية', 'المجلس مجلسك، حيّاك الله بأي وقت'], ['off', 'القهوة تحتاج إنترنت', 'ارجع لها إذا رجع الاتصال']].map(([k, a, b]) => `<div data-cup="${k}" hidden><h2>${t(a, 'b')}</h2><p>${t(b)}</p></div>`).join('')}</div>
+  <div id="cup-acts" hidden><button class="btn main" type="button" id="cup-drink">${t('اشرب الفنجال')}</button><button class="btn main" type="button" id="cup-more">${t('زدني')}</button><button class="btn" type="button" id="cup-shake">${t('هزّ الفنجال')}</button><button class="btn main shut" type="button" id="cup-back">${t('رجوع للمجلس')}</button></div>
+  <p class="hint">${t('المضيف يصب لك حتى تهزّ الفنجال')}</p></div></dialog>
 <template id="ink">${INK.map(w => `<i data-w="${w}">${one(w, 'm')}</i>`).join('')}</template>`;
 }
