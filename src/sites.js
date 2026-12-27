@@ -1,5 +1,6 @@
-// كل موقع بطاقة: احذف أو أضف، والعدد في أعلى الصفحة وآخرها يتغيّر وحده.
+// كل موقع بطاقة: احذف أو أضف، والعدد في أعلى الصفحة يتغيّر وحده.
 // بعد أي تغيير في النصوص شغّل الأمر المذكور في README ليُرسم النص الجديد بخط ثمانية.
+export const EMAIL = 'coding4676@gmail.com';
 export const SITES = [
   { id: 'abdullah', url: 'https://abdullah-arabic.vercel.app', color: '#124a83', name: 'عبدالله آجُرُّوم',
     what: 'منصة تشرح النحو من الصفر',
@@ -7,7 +8,7 @@ export const SITES = [
   { id: 'sharifah', url: 'https://sharifh.vercel.app', color: '#17603a', name: 'منصة شريفة الوهيبي',
     what: 'تحفيظ القرآن الكريم للأطفال',
     facts: ['صدقة جارية عنها، رحمها الله', 'الشيخ يقرأ والطفل يردّد خلفه', 'المصحف كاملًا مسموعًا ومقروءًا'] },
-  { id: 'fahad', url: 'https://fahad2030.vercel.app', color: '#0d4f97', name: 'التطوير الأنقى والأرقى', go: 'افتح الكتاب', book: true,
+  { id: 'fahad', url: 'https://fahad2030.vercel.app', color: '#8b6a3c', name: 'التطوير الأنقى والأرقى', go: 'افتح الكتاب', book: true,
     what: 'كتاب من تأليف فهد، تقرؤه كاملًا',
     facts: ['بعض ما جاء في كتاب الله تعالى وسنة النبي المصطفى صلى الله عليه وسلم', '٥١ موضوعًا، وبحث داخل الكتاب'] },
   { id: 'daleel', url: 'https://math2030.vercel.app', color: '#e9eff6', name: 'دليل المناهج',

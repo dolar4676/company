@@ -1,6 +1,6 @@
 // يبني محتوى الصفحة وقت البناء. كل كلمة تُرسم شكلًا بخط ثمانية من words.json،
 // والنص الحقيقي يبقى مخفيًا لقارئ الشاشة ولمحركات البحث.
-import { SITES, COUNT } from './sites.js';
+import { SITES, COUNT, EMAIL } from './sites.js';
 
 export function render(words, missing = () => {}) {
   const one = (w, k) => {
@@ -30,14 +30,14 @@ export function render(words, missing = () => {}) {
   </div></li>`;
 
   return `<main>
-<section class="hero" id="top"><canvas id="dots" aria-hidden="true"></canvas>
-  <div class="intro">
+<section class="hero" id="top"><canvas id="glow" width="24" height="24" aria-hidden="true"></canvas>
+  <div class="stage"><div class="intro">
     <h1>${t('مجلس فيصل', 'b')}</h1>
     <p class="lead">${t(COUNT + '، كلها في هذه الصفحة.')}</p>
     <p class="sub">${t('انزل تحت، وتلقى لكل موقع بطاقة تعرّفك به.')}</p>
     <a class="down" href="#sites" aria-label="انزل إلى المواقع"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13.500M6 13l6 6 6-6"/></svg></a>
   </div>
-  <figure class="shela film">${video('shela', 'فيديو شيلة العمرو')}${sound('shela', 'شغّل شيلة العمرو', 'main')}</figure>
+  <figure class="shela film">${video('shela', 'فيديو شيلة العمرو')}${sound('shela', 'شغّل الشيلة بالصوت', 'main')}</figure></div>
 </section>
 <section class="sites" id="sites" tabindex="-1">
   <h2>${t('المواقع', 'b')}</h2>
@@ -45,7 +45,6 @@ export function render(words, missing = () => {}) {
 </section>
 </main>
 <footer class="end">
-  <p>${t('ليست شركة قابضة،', 'b')}<br>${t('لكنها قابضة على ' + COUNT + '.', 'b')}</p>
-  <a class="btn" href="${SITES.find(s => s.game).url}">${t('ارجع للعبة')}</a>
+  <a class="mail" href="mailto:${EMAIL}" aria-label="راسلني على البريد: ${EMAIL}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.500 7 8.500 6 8.500-6"/></svg><bdi dir="ltr">${t(EMAIL)}</bdi></a>
 </footer>`;
 }
