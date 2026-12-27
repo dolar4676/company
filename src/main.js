@@ -1,14 +1,10 @@
 import { SITES, COUNT } from './sites.js';
-import { WAW } from './waw.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const B = import.meta.env.BASE_URL;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement;
-$$('[data-waw]').forEach(p => p.setAttribute('d', WAW));
-
-/* ── الجملة والأقسام ── */
-const waw = '<svg class="w" viewBox="54 -513 550 774" aria-hidden="true"><path transform="scale(1 -1)" d="' + WAW + '"/></svg>';
-$('#line').innerHTML = SITES.map((s, i) => `<span class="nb">${i ? `<span class="vh">و</span>${waw}` : ''}<a href="${s.url}" style="--c:${s.color}">${s.word}</a></span>`).join(' ') + '.';
+/* ── الأبواب والأقسام ── */
+$('#line').innerHTML = SITES.map(s => `<li><a class="door" href="${s.url}" style="--c:${s.color}"><span class="fr"><i></i><img src="${B}shots/door.webp" width="360" height="488" alt=""><img class="op" src="${B}shots/door-open.webp" width="360" height="488" alt=""></span><b>${s.word}</b></a></li>`).join('');
 $('#count').textContent = COUNT;
 
 const img = (id, k, w, h, alt = '') => `<img src="${B}shots/${id}-${k}.webp" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`;
@@ -24,8 +20,8 @@ const ART = {
   book: s => link(s, `<span class="book"><i></i><b></b><img src="${B}shots/fahad-cover.webp" width="520" height="739" alt="غلاف كتاب التطوير الأنقى والأرقى" loading="lazy"></span>` + phone(s)),
   wide: s => link(s, `<span class="slab pano">${img(s.id, 'd', 1600, 900, 'لقطة من لعبة سيارة خالد')}</span>`),
 };
-$('#sites').innerHTML = SITES.map((s, i) => `<section class="site ${s.kind}" id="${s.id}" style="--c:${s.color}" data-c="${s.color}">
-  <div class="tx">${i ? waw : ''}<h2>${i ? '<span class="vh">و</span>' : ''}<a href="${s.url}">${s.title}</a></h2><p>${s.text}</p>
+$('#sites').innerHTML = SITES.map(s => `<section class="site ${s.kind}" id="${s.id}" style="--c:${s.color}" data-c="${s.color}">
+  <div class="tx"><h2><a href="${s.url}">${s.title}</a></h2><p>${s.text}</p>
   <a class="btn go" href="${s.url}" aria-label="${s.go}: ${s.title}">${s.go}</a><bdi class="url" dir="ltr">${new URL(s.url).host}</bdi></div>
   <div class="art">${ART[s.kind](s)}</div></section>`).join('');
 
@@ -47,7 +43,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) vids.
 
 /* ── ظهور الأقسام ولون الأفق ── */
 const inView = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { rootMargin: '0px 0px -18% 0px' });
-$$('.site, .jumla, .end').forEach(e => inView.observe(e));
+$$('.site, .doors, .end').forEach(e => inView.observe(e));
 const sections = $$('.site'), rigs = $$('.rig, .film');
 
 /* ── المشهد ── */
@@ -90,7 +86,7 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 
-/* ── العبور من عين الواو ── */
+/* ── العبور من الباب ── */
 function travel(to, ms) {
   if (calm || root.classList.contains('flat')) { scrollTo(0, to); return; }
   const from = scrollY, t0 = performance.now(); let stop = false; const halt = () => { stop = true; };
@@ -98,5 +94,5 @@ function travel(to, ms) {
   (function step(n) { if (stop) return; const k = Math.min(1, Math.max(0, (n - t0) / ms)), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; scrollTo(0, from + (to - from) * e); if (k < 1) requestAnimationFrame(step); })(t0);
 }
 $('#playShela').addEventListener('click', () => { voice(shela, true); const st = root.classList.contains('calm') || root.classList.contains('flat'); travel(st ? stage.getBoundingClientRect().top + scrollY : gateLen * .9, 3200); });
-$$('a[href="#jumla"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const j = $('#jumla'); travel(j.getBoundingClientRect().top + scrollY, scrollY < gateLen * .5 ? 3800 : 900); j.focus({ preventScroll: true }); }));
+$$('a[href="#doors"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const j = $('#doors'); travel(j.getBoundingClientRect().top + scrollY, scrollY < gateLen * .5 ? 3800 : 900); j.focus({ preventScroll: true }); }));
 $('.mark').addEventListener('click', e => { e.preventDefault(); travel(0, 1100); });

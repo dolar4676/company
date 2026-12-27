@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { WAW } from './waw.js';
+import { leaf, plaster, sadu } from './door.js';
 
 const lerp = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp, smooth = THREE.MathUtils.smoothstep;
 const NOISE = `
@@ -7,25 +7,11 @@ float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<OCT;i++){s+=a*noise(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}`;
 
-/* ── الحرف: مسار الخط إلى أشكال ثلاثية الأبعاد ── */
-const S = 0.01, CX = 329, SINK = 0.35;
-function wawShapes() {
-  const px = x => (x - CX) * S, py = y => (y + 261) * S - SINK;
-  const paths = []; let cur = null, shape = null;
-  for (const [, c, a] of WAW.matchAll(/([MLHVQZ])([^MLHVQZ]*)/g)) {
-    const n = (a.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
-    if (c === 'M') { shape = new THREE.Path(); paths.push(shape); cur = [n[0], n[1]]; shape.moveTo(px(cur[0]), py(cur[1])); }
-    if (c === 'L') { cur = [n[0], n[1]]; shape.lineTo(px(cur[0]), py(cur[1])); }
-    if (c === 'H') { cur = [n[0], cur[1]]; shape.lineTo(px(cur[0]), py(cur[1])); }
-    if (c === 'V') { cur = [cur[0], n[0]]; shape.lineTo(px(cur[0]), py(cur[1])); }
-    if (c === 'Q') for (let i = 0; i < n.length; i += 4) { shape.quadraticCurveTo(px(n[i]), py(n[i + 1]), px(n[i + 2]), py(n[i + 3])); cur = [n[i + 2], n[i + 3]]; }
-  }
-  const body = new THREE.Shape(paths[0].getPoints(14)), eye = new THREE.Shape(paths[1].getPoints(14));
-  body.holes.push(new THREE.Path(paths[1].getPoints(14)));
-  return { body, eye };
-}
+/* ── الباب: مقاساته بالوحدات نفسها في المشهد كله ── */
+const DW = 1.35, DH = 4.95, DC = new THREE.Vector2(0, 2.5);
+const poly = pts => { const s = new THREE.Shape(); pts.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); return s; };
 
-/* ── ارتفاع النفود، مستوٍ حول الحرف ── */
+/* ── ارتفاع النفود، مستوٍ حول الباب ── */
 const fr = x => x - Math.floor(x);
 const h2 = (x, y) => fr(Math.sin(x * 127.1 + y * 311.7) * 43758.5453);
 function vn(x, y) { const i = Math.floor(x), j = Math.floor(y), u = fr(x), v = fr(y), a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return lerp(lerp(h2(i, j), h2(i + 1, j), a), lerp(h2(i, j + 1), h2(i + 1, j + 1), a), b); }
@@ -110,7 +96,8 @@ export function createScene(canvas, video, posterURL) {
         vec3 c=sand*(vec3(.012,.022,.044)+vec3(.24,.36,.60)*md*.40);
         vec3 L=fire+vec3(0.,.9,0.)-P;float r2=dot(L,L);L=normalize(L);
         c+=sand*vec3(1.,.40,.13)*max(dot(n,L)*.8+.2,0.)*flick*9.5/(1.+r2*.55)*w;
-        float sh=smoothstep(3.2,.4,length((P.xz-vec2(-.1,-.15))*vec2(.95,1.9)));c*=1.-.72*sh*w;
+        float sh=smoothstep(1.5,.0,length(max(abs(P.xz-vec2(0.,-.1))-vec2(2.9,.4),0.)));c*=1.-.66*sh*w;
+        float bz=P.z-.4;float beam=smoothstep(1.7+bz*.24,.75+bz*.10,abs(P.x))*smoothstep(-.2,.8,bz)*exp(-max(bz,0.)*.30);c+=sand*vec3(1.,.55,.24)*beam*1.15*w;
         vec3 G=normalize(vec3(0.,5.,-90.)-P);c+=sand*glow*g*max(dot(n,G)+.10,0.)*.62;
         vec3 fog=mix(vec3(.018,.040,.070),glow*.15+vec3(.010,.022,.040),g*exp(-pow(P.x*.02,2.)));
         c=mix(c,fog,smoothstep(30.,125.,D)*.94);
@@ -122,37 +109,48 @@ export function createScene(canvas, video, posterURL) {
     scene.userData.sand = m;
   }
 
-  /* الواو: معدن نحاسي، يعكس سماء زرقاء ونارًا تحته */
-  const { body, eye } = wawShapes(), waw = new THREE.Group(); scene.add(waw);
+  /* الباب النجدي: جدار طين، وجص محفور، وشُرَف، ومصراعان منقوشان */
+  const gateway = new THREE.Group(), leaves = []; scene.add(gateway);
   {
-    const env = new THREE.Scene(), box = new THREE.SphereGeometry(20, 32, 16);
-    env.add(new THREE.Mesh(box, new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec3 d;void main(){vec3 c=mix(vec3(.10,.17,.30),vec3(.05,.12,.27),smoothstep(-.1,.9,d.y));
-        c=mix(vec3(.10,.045,.028),c,smoothstep(-.30,.10,d.y));
-        c+=vec3(4.2,1.45,.46)*exp(-pow(distance(d,normalize(vec3(.62,-.62,.60)))*2.9,2.));
-        c+=vec3(.95,1.45,2.3)*exp(-pow(distance(d,normalize(vec3(-.85,.45,-.1)))*2.4,2.));
-        c+=vec3(.75,.95,1.3)*smoothstep(.045,.0,abs(d.y-.52-.12*d.x))*smoothstep(-.2,.7,d.z)*.85;
-        gl_FragColor=vec4(c,1.);}` })));
-    const pm = new THREE.PMREMGenerator(renderer); const tex = pm.fromScene(env, .02).texture; pm.dispose();
-    const geo = new THREE.ExtrudeGeometry(body, { depth: 1.5, bevelEnabled: true, bevelThickness: .13, bevelSize: .075, bevelOffset: -.075, bevelSegments: phone ? 5 : 8, curveSegments: 14 }); geo.translate(0, 0, -.75);
-    const face = new THREE.MeshStandardMaterial({ color: '#c9977a', metalness: 1, roughness: .27, envMap: tex, envMapIntensity: 1.15 });
-    const side = new THREE.MeshStandardMaterial({ color: '#8f5a40', metalness: 1, roughness: .34, envMap: tex, envMapIntensity: 1.0 });
-    // خدوش خفيفة تكسر نعومة المعدن
-    face.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n#define OCT 4\nvarying vec3 vP;' + NOISE).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(fbm(vP.xy*2.6)-.5)*.34+(fbm(vP.xy*vec2(46.,3.))-.5)*.16,.12,.9);').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=.78+.42*fbm(vP.xy*1.7+3.);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal+vec3(vP.x*.115+(fbm(vP.xy*.9)-.5)*.22,(vP.y-3.6)*.105+(fbm(vP.xy*.9+9.)-.5)*.22,0.));'); };
-    waw.add(new THREE.Mesh(geo, [face, side]));
+    const aniso = renderer.capabilities.getMaxAnisotropy(), tex = (c, wrap) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, aniso); if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+    // سطح طيني غير مستوٍ
+    const rough = (m, k, f) => { m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n#define OCT 4\nvarying vec3 vP;' + NOISE)
+        .replace('#include <color_fragment>', `#include <color_fragment>\nvec2 mq=vP.xy+vP.z*vec2(.7,.3);diffuseColor.rgb*=.70+.62*fbm(mq*1.3+3.);diffuseColor.rgb*=1.-.22*smoothstep(.62,.8,noise(mq*vec2(26.,60.)));diffuseColor.rgb*=.62+.38*smoothstep(-.1,1.5,vP.y+noise(mq*2.)*.6);`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{vec2 e=vec2(.035,0.);vec2 u=mq*${f.toFixed(1)};float h=fbm(u);normal=normalize(normal-vec3(fbm(u+e.xy)-h,fbm(u+e.yx)-h,0.)*${k.toFixed(1)});}`); }; return m; };
+    const mud = rough(new THREE.MeshStandardMaterial({ color: '#c79c6c', roughness: 1 }), 7, 2.2), white = rough(new THREE.MeshStandardMaterial({ color: '#e6d6ba', roughness: .95 }), 3, 2.6);
+    const ext = (shape, d, z, m, bv = .05) => { const g = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: bv > 0, bevelThickness: bv, bevelSize: bv, bevelOffset: -bv, bevelSegments: 3 }); g.translate(0, 0, z); const o = new THREE.Mesh(g, m); gateway.add(o); return o; };
+    const wall = poly([[-3.2, -.5], [-DW, -.5], [-DW, DH], [DW, DH], [DW, -.5], [3.2, -.5], [2.86, 7.1], [-2.86, 7.1]]);
+    for (let i = -2; i <= 2; i++) { const x = i * .82; wall.holes.push(new THREE.Path([[x - .24, 5.68], [x + .24, 5.68], [x, 6.16]].map(p => new THREE.Vector2(...p)))); }
+    ext(wall, 1.2, -.6, mud, .07);
+    const lamp = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1), new THREE.MeshBasicMaterial({ color: '#ff9d4d' })); lamp.position.set(0, 5.95, -.3); gateway.add(lamp);
+    // الشُّرَف المدرّجة
+    for (let i = 0; i < 5; i++) { const x = (i - 2) * 1.16, y = 7.04; ext(poly([[-.5, 0], [.5, 0], [.5, .26], [.33, .26], [.33, .52], [.17, .52], [.17, .78], [0, 1.04], [-.17, .78], [-.17, .52], [-.33, .52], [-.33, .26], [-.5, .26]].map(([a, b]) => [a + x, b + y])), .7, -.35, white, .035); }
+    // شريط مثلثات تحت الشُّرَف
+    const zig = [[-2.84, 7.02], [-2.84, 6.82]]; for (let i = 0; i < 14; i++) { const x = -2.84 + i * 5.68 / 14; zig.push([x + 5.68 / 28, 6.5], [x + 5.68 / 14, 6.82]); } zig.push([2.84, 7.02]); ext(poly(zig), .07, .62, white, .015);
+    const pt = tex(plaster(), true); pt.repeat.set(1 / .45, 1 / .45);
+    ext(poly([[-1.8, -.45], [-DW, -.45], [-DW, DH], [DW, DH], [DW, -.45], [1.8, -.45], [1.8, 5.4], [-1.8, 5.4]]), .12, .58, new THREE.MeshStandardMaterial({ map: pt, bumpMap: pt, bumpScale: 3, roughness: .95 }), 0);
+    const lt = tex(leaf()), wood = new THREE.MeshStandardMaterial({ map: lt, bumpMap: lt, bumpScale: 2.2, roughness: .74 }), edge = new THREE.MeshStandardMaterial({ color: '#3a2114', roughness: .9 });
+    const iron = new THREE.MeshStandardMaterial({ color: '#8b7460', roughness: .4, metalness: .45 }), ring = new THREE.TorusGeometry(.13, .024, 8, 24);
+    for (const s of [-1, 1]) {
+      const h = new THREE.Group(); h.position.set(s * DW, .1, -.12); const m = new THREE.Mesh(new THREE.BoxGeometry(DW - .01, DH - .1, .13), [edge, edge, edge, edge, wood, wood]); m.position.set(-s * DW / 2, (DH - .1) / 2, 0); h.add(m);
+      const o = new THREE.Mesh(ring, iron); o.position.set(-s * (DW - .2), 2.12, .1); o.rotation.x = -.2; h.add(o); gateway.add(h); leaves.push([h, s]);
+    }
+    const rg = new THREE.PlaneGeometry(1.75, 7.4, 6, 40), rp = rg.attributes.position; for (let i = 0; i < rp.count; i++) { const x = rp.getX(i), z = 1.9 - rp.getY(i); rp.setXYZ(i, x, dune(x, z) + .055, z); } rg.computeVertexNormals();
+    const st = tex(sadu()), rug = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: st, bumpMap: st, bumpScale: 1, roughness: 1, side: THREE.DoubleSide })); gateway.add(rug);
   }
-  const fireLight = new THREE.PointLight('#ff8a45', 24, 22, 1.8); fireLight.position.copy(FIRE).add(new THREE.Vector3(0, .9, .3)); scene.add(fireLight);
+  const inner = new THREE.PointLight('#ffb070', 9, 7, 1.6); inner.position.set(0, 2.7, -1.35); scene.add(inner);
+  const fill = new THREE.DirectionalLight('#7ea6e8', .85); fill.position.set(-5, 6, 9); scene.add(fill);
+  const fireLight = new THREE.PointLight('#ff9d5c', 24, 22, 1.8); fireLight.position.copy(FIRE).add(new THREE.Vector3(0, .9, .3)); scene.add(fireLight);
   const moonLight = new THREE.DirectionalLight('#9dc0ff', 1.6); moonLight.position.set(-6, 6, -4); scene.add(moonLight);
 
-  /* عين الواو نافذة على الشيلة */
-  const eyeBox = new THREE.Box2().setFromPoints(eye.getPoints()), eyeC = eyeBox.getCenter(new THREE.Vector2()), eyeS = eyeBox.getSize(new THREE.Vector2());
+  /* داخل الباب: الشيلة */
   const poster = new THREE.TextureLoader().load(posterURL); 
   const vtex = new THREE.VideoTexture(video); 
-  const pane = new THREE.Mesh(new THREE.PlaneGeometry(eyeS.x * 1.25, eyeS.y * 1.25), new THREE.ShaderMaterial({ uniforms: { t: { value: poster }, k: { value: .55 } },
+  const pane = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 6.1), new THREE.ShaderMaterial({ uniforms: { t: { value: poster }, k: { value: .55 } },
     vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'uniform sampler2D t;uniform float k;varying vec2 v;void main(){vec2 u=vec2(v.x,.5+(v.y-.5)*.655);gl_FragColor=vec4(texture2D(t,u).rgb*k,1.);}' }));
-  pane.position.set(eyeC.x, eyeC.y, -.62); waw.add(pane);
+    fragmentShader: 'uniform sampler2D t;uniform float k;varying vec2 v;void main(){vec2 u=vec2(v.x,.5+(v.y-.5)*.80);gl_FragColor=vec4(texture2D(t,u).rgb*k,1.);}' }));
+  pane.position.set(0, DC.y + .1, -1.75); gateway.add(pane);
   let live = false; const goLive = () => { if (!live && video.readyState >= 2) { live = true; pane.material.uniforms.t.value = vtex; } };
   video.addEventListener('playing', () => ('requestVideoFrameCallback' in video ? video.requestVideoFrameCallback(goLive) : setTimeout(goLive, 200)));
 
@@ -185,7 +183,7 @@ export function createScene(canvas, video, posterURL) {
     p.frustumCulled = false; camp.add(p);
   }
 
-  /* الكاميرا: من أمام النار إلى داخل العين، ثم فوق النفود خلف المحتوى */
+  /* الكاميرا: من أمام النار إلى داخل الباب، ثم فوق النفود خلف المحتوى */
   let ratio = 0, W = 1, H = 1, wide = false, gate = 0, gateS = 0, deep = 0, mx = 0, my = 0, sx = 0, sy = 0;
   const pos = new THREE.Vector3(), look = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
   function resize() {
@@ -195,11 +193,11 @@ export function createScene(canvas, video, posterURL) {
   resize();
 
   function frame(dt) {
-    const t = time.value += dt; flick.value = .86 + .10 * Math.sin(t * 11.3) * Math.sin(t * 4.1) + .08 * Math.sin(t * 17.7 + 1.3); fireLight.intensity = 24 * flick.value;
+    const t = time.value += dt; flick.value = .86 + .10 * Math.sin(t * 11.3) * Math.sin(t * 4.1) + .08 * Math.sin(t * 17.7 + 1.3); fireLight.intensity = 30 * flick.value;
     gateS += (gate - gateS) * Math.min(1, dt * 9); if (Math.abs(gate - gateS) < .0005) gateS = gate;
     sx += (mx - sx) * Math.min(1, dt * 2.5); sy += (my - sy) * Math.min(1, dt * 2.5); glow.lerp(glowTo, Math.min(1, dt * 1.8));
     const inside = deep > 0, u = sky.material.uniforms.g;
-    waw.visible = camp.visible = fireLight.visible = !inside; scene.userData.sand.uniforms.w.value = inside ? 0 : 1; u.value = inside ? 1 : .0;
+    gateway.visible = camp.visible = !inside; scene.userData.sand.uniforms.w.value = inside ? 0 : 1; u.value = inside ? 1 : .0;
     if (inside) {
       camera.clearViewOffset(); camera.fov = wide ? 42 : 58;
       pos.set(sx * 1.1 + Math.sin(t * .05) * .8, 4.4 - Math.min(deep, 12) * .06 + sy * .3, 14 - deep * 1.1); look.set(sx * 2, 6.2, -60);
@@ -207,12 +205,13 @@ export function createScene(canvas, video, posterURL) {
       const e = gateS, k = smooth(e, 0, 1), dist = wide ? 21 : 9.4 / 2 / Math.tan(17.5 * Math.PI / 180) / Math.max(camera.aspect, .46) * .93;
       camera.fov = 35;
       const sway = (1 - k);
-      a.set((sx * 1.9 + Math.sin(t * .16) * .5) * sway, 2.5 + sy * .5 * sway, dist); b.set(eyeC.x, eyeC.y, wide ? .75 : 1.2);
+      a.set((sx * 1.9 + Math.sin(t * .16) * .5) * sway, 2.5 + sy * .5 * sway, dist); b.set(DC.x, DC.y, wide ? -.1 : .5);
       const kk = 1 - Math.pow(1 - e, 2.1); pos.lerpVectors(a, b, kk); pos.y = lerp(a.y, b.y, smooth(e, 0, .72)); pos.x = lerp(a.x, b.x, smooth(e, 0, .6));
-      look.set(eyeC.x * k, lerp(wide ? 3.9 : 1.55, eyeC.y, smooth(e, 0, .6)), lerp(0, -4, k));
+      look.set(0, lerp(wide ? 3.75 : 1.75, DC.y, smooth(e, 0, .6)), lerp(0, -6, k));
       const off = wide ? .20 * (1 - smooth(e, 0, .55)) : 0; camera.setViewOffset(W, H, off * W, 0, W, H);
-      pane.material.uniforms.k.value = lerp(.62, 1, smooth(e, .1, .7)); waw.rotation.y = wide ? .20 * (1 - smooth(e, 0, .6)) : .10 * (1 - smooth(e, 0, .6));
+      pane.material.uniforms.k.value = lerp(.85, 1, smooth(e, .1, .7)); gateway.rotation.y = wide ? .20 * (1 - smooth(e, 0, .6)) : .10 * (1 - smooth(e, 0, .6));
     }
+    if (!inside) { const open = lerp(lerp(.12, 1.2, smooth(t, .6, 3.4)), 1.66, smooth(gateS, .02, .5)); for (const [h, s] of leaves) h.rotation.y = s * open; }
     camera.position.copy(pos); camera.lookAt(look); camera.updateProjectionMatrix();
     flame.lookAt(camera.position.x, flame.getWorldPosition(a).y, camera.position.z); halo.lookAt(camera.position);
     renderer.render(scene, camera);

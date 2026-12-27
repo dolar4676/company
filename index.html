@@ -3,16 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>واو العمرو | كل مواقع فيصل العمرو</title>
-<meta name="description" content="منصة عبدالله، ومنصة شريفة، وكتاب فهد، ودليل المناهج، والوجيز، وبقية المواقع التي بناها فيصل عبدالله بن مطلق العمرو، في مكان واحد.">
-<meta name="author" content="فيصل عبدالله بن مطلق العمرو">
+<title>مجلس فيصل | كل مواقعه في مكان واحد</title>
+<meta name="description" content="منصة عبدالله، ومنصة شريفة، وكتاب فهد، ودليل المناهج، والوجيز، وبقية مواقع فيصل في مكان واحد.">
 <meta name="theme-color" content="#060f1c">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_SA">
-<meta property="og:title" content="واو العمرو">
-<meta property="og:description" content="تُكتب ولا تُنطق، لكنها هنا تجمع. كل مواقع فيصل العمرو في مكان واحد.">
-<meta property="og:url" content="https://wawalamro.vercel.app/">
-<meta property="og:image" content="https://wawalamro.vercel.app/og.jpg">
+<meta property="og:title" content="مجلس فيصل">
+<meta property="og:description" content="حيّاكم الله، الباب مفتوح. كل مواقع فيصل في مكان واحد.">
+<meta property="og:url" content="https://majlisfaisal.vercel.app/">
+<meta property="og:image" content="https://majlisfaisal.vercel.app/og.jpg">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="preload" href="/fonts/kufam-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,23 +19,23 @@
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<a class="skip" href="#jumla">تخطَّ إلى المواقع</a>
+<a class="skip" href="#doors">تخطَّ إلى المواقع</a>
 <canvas id="sky" aria-hidden="true"></canvas>
 
 <header class="bar">
-  <a class="mark" href="#top" aria-label="واو العمرو، أعلى الصفحة"><svg viewBox="54 -513 550 774" aria-hidden="true"><path data-waw transform="scale(1 -1)"/></svg><span>واو العمرو</span></a>
-  <a class="pill" href="#jumla">المواقع</a>
+  <a class="mark" href="#top" aria-label="مجلس فيصل، أعلى الصفحة"><svg viewBox="0 0 100 172" aria-hidden="true"><path fill-rule="evenodd" d="M2 172 6 26v-8h7v-6h6l5-10 5 10h6v6h4v-6h6l5-10 5 10h6v6h4v-6h6l5-10 5 10h6v6h7v8l4 146H76V48H24v124zM30 172V54l16 12v106z"/></svg><span>مجلس فيصل</span></a>
+  <a class="pill" href="#doors">المواقع</a>
 </header>
 
 <main id="top">
   <section class="gate" aria-label="البداية">
     <div class="pin">
       <div class="hero">
-        <h1>واو العمرو</h1>
-        <p class="lead">تُكتب ولا تُنطق، لكنها هنا تجمع.</p>
-        <p class="sub">كل ما بناه فيصل عبدالله بن مطلق العمرو من مواقع، في مكان واحد.</p>
+        <h1>مجلس فيصل</h1>
+        <p class="lead">حيّاكم الله، الباب مفتوح.</p>
+        <p class="sub">كل مواقعي في مكان واحد.</p>
         <div class="acts">
-          <a class="btn" href="#jumla">ادخل المواقع</a>
+          <a class="btn" href="#doors">ادخل المواقع</a>
           <button class="btn ghost" id="playShela" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.500z"/></svg>شغّل الشيلة</button>
         </div>
       </div>
@@ -52,9 +51,10 @@
     </div>
   </section>
 
-  <section class="jumla" id="jumla" tabindex="-1">
-    <p class="hint">الواو حرف عطف، وهذه جملتها كاملة. كل اسم فيها موقع، اضغطه وادخل.</p>
-    <p class="line" id="line"></p>
+  <section class="doors" id="doors" tabindex="-1">
+    <h2>تفضّلوا من أي باب</h2>
+    <p class="hint">كل باب يفتح لك موقعًا.</p>
+    <ul class="line" id="line"></ul>
   </section>
 
   <div id="sites"></div>
@@ -62,7 +62,6 @@
 
 <footer class="end">
   <p class="joke">ليست شركة قابضة.<br>لكنها قابضة على <span id="count"></span>.</p>
-  <p class="name">فيصل عبدالله بن مطلق العمرو</p>
   <a class="btn" href="https://sayarat-khaled.pages.dev">ارجع للعبة</a>
 </footer>
 <script type="module" src="/src/main.js"></script>
