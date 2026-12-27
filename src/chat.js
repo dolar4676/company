@@ -2,8 +2,15 @@
 import { SITES } from './sites.js';
 import { live } from './now.js';
 import { seasonText } from './season.js';
+import { HELLO } from './laseeb.js';
 
-const HELLO = ['شبّيك لبّيك، اللسيباوي AI بين يديك.', 'هلا وغلا فيك! أنا اللسيباوي AI، خادم لأفراد عائلة العمرو.', 'يا مرحب! اسألني عن العائلة أو أي شيء ثاني.', 'حيّاك الله! تفضّل، وش أقدر أسوي لك؟'];
+const ME = 'شبّيك لبّيك، اللسيباوي AI بين يديك. أنا خادم لأفراد عائلة العمرو، وش أقدر أسوي لك اليوم؟';
+function welcome() {
+  let last = -1; try { last = +(localStorage.getItem('hello') ?? -1); } catch { /* التخزين مقفل */ }
+  const i = last in HELLO ? (last + 1 + Math.floor(Math.random() * (HELLO.length - 1))) % HELLO.length : 0;
+  try { localStorage.setItem('hello', i); } catch { /* التخزين مقفل */ }
+  return i;
+}
 const place = () => `معلومات لك قبل أن نبدأ، لا تذكرها إلا إذا سُئلت عنها:
 - المحادثة داخل صفحة «مجلس فيصل»، وليست داخل موقع العائلة. موقع العائلة متوقف حاليًا، فلا تُحِل أحدًا إلى أقسامه.
 - فقط إذا سُئلت عن نسب شخص أو قرابة لا تعرفها، قل إنها غير متوفرة عندك هنا، ولا تخمّن.
@@ -11,7 +18,7 @@ const place = () => `معلومات لك قبل أن نبدأ، لا تذكره�
 - ${seasonText(new Date())}
 - في الصفحة شيلة العمرو، وأوقات الصلاة والطقس، وهذه المواقع:
 ${SITES.map(s => `${s.name}: ${s.what}. ${s.url}`).join('\n')}
-- رحّبنا بالسائل، فلا تكرر الترحيب ولا التعريف بنفسك، وادخل في الجواب مباشرة. لا تفترض أن السائل رجل أو امرأة.
+- رحّبنا بالسائل، فلا تكرر الترحيب ولا التعريف بنفسك، وادخل في الجواب مباشرة. لكن إذا حيّاك هو فرد التحية بنفس الروح، مثل: ارحب يالشمري، يا هلا بالطنايا. لا تفترض أن السائل رجل أو امرأة.
 - الألغاز تكون عامة خفيفة، ولا تذكر حلها إلا إذا طُلب.
 - اكتب نصًا عاديًا قصيرًا بلا علامات تنسيق.`;
 const FAMILY = /عمرو|لسيب|السيب|عائل|عايل|نقرة|شمر|شمّر|سنجار|جدّ?[يناه]|نسب|أصل|اصل|ديرة|مضافة|فريق/;
@@ -19,11 +26,11 @@ const clean = s => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, '').rep
 
 export function startChat(calm) {
   const $ = s => document.querySelector(s), log = $('#log'), form = $('#say'), box = $('#q'), asks = $('#asks');
-  const hello = HELLO[Math.floor(Math.random() * HELLO.length)], past = [];
+  const hi = welcome(), hello = HELLO[hi], past = [];
   let busy = false;
   const down = () => { log.scrollTop = log.scrollHeight; };
   const add = (who, text) => { const p = document.createElement('p'); p.className = 'say ' + who; p.dir = 'auto'; p.textContent = text; log.append(p); down(); return p; };
-  add('him', hello);
+  log.append($('#hello').content.children[hi]); add('him', ME);
   const link = p => { const bits = p.textContent.split(/(https:\/\/[\w./-]*[\w/-])/); if (bits.length > 1) p.replaceChildren(...bits.map((b, i) => i % 2 ? Object.assign(document.createElement('a'), { href: b, textContent: b.replace('https://', ''), dir: 'ltr' }) : b)); };
 
   async function type(p, text) {
@@ -38,7 +45,7 @@ export function startChat(calm) {
     let reply = '', why = 'ما وصل سؤالك. تأكد من الإنترنت وجرّب مرة ثانية.';
     try {
       const r = await fetch('/api/laseebawi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(45000),
-        body: JSON.stringify({ message: q, history: [{ role: 'user', text: place() }, { role: 'model', text: hello }, ...past.slice(-10)] }) });
+        body: JSON.stringify({ message: q, history: [{ role: 'user', text: place() }, { role: 'model', text: `${hello} ${ME}` }, ...past.slice(-10)] }) });
       if (r.status === 429) why = 'كثرت الأسئلة على اللسيباوي الآن. جرّب بعد دقيقتين.';
       else if (!r.ok) why = 'اللسيباوي ما قدر يرد الآن. جرّب بعد قليل.';
       else reply = clean((await r.json()).reply || '');

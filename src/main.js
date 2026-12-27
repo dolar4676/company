@@ -1,7 +1,6 @@
 import { startNow } from './now.js';
 import { startSeason } from './season.js';
 import { startFire } from './fire.js';
-import { startCoffee } from './coffee.js';
 import { startInstall } from './install.js';
 import { startChat } from './chat.js';
 
@@ -27,5 +26,5 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) vids.
 const rise = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rise.unobserve(e.target); } }));
 $$('.card').forEach(e => rise.observe(e));
 
-startFire(calm); startCoffee(() => vids.forEach(v => v.muted || voice(v, false)));
+startFire(calm);
 startNow(); startSeason(); startChat(calm); startInstall();

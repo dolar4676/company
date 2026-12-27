@@ -1,7 +1,7 @@
 // يبني محتوى الصفحة وقت البناء. كل كلمة تُرسم شكلًا بخط ثمانية من words.json،
 // والنص الحقيقي يبقى مخفيًا لقارئ الشاشة ولمحركات البحث.
 import { SITES, COUNT, EMAIL } from './sites.js';
-import { PRAYERS, INK, ASKS, EARTH, SATELLITE } from './laseeb.js';
+import { PRAYERS, INK, ASKS, HELLO, EARTH, SATELLITE } from './laseeb.js';
 
 export function render(words, missing = () => {}) {
   const one = (w, k) => {
@@ -33,7 +33,6 @@ export function render(words, missing = () => {}) {
   const arrow = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13.500M6 13l6 6 6-6"/></svg>';
   const ic = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const down = ic('<path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 20h14"/>'), cross = ic('<path d="M6 6l12 12M18 6 6 18"/>'), share = ic('<path d="M12 15V3.500M8 7l4-3.500L16 7M8 10.500H6v10h12v-10h-2"/>'), plus = ic('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>'), tick = ic('<path d="M5 12.500l4.500 4.500L19 7.500"/>'), dots = ic('<path d="M12 5.500v.01M12 12v.01M12 18.500v.01" stroke-width="3.500"/>'), compassIcon = ic('<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>');
-  const finjan = ic('<path d="M5 10h14l-2.600 8.200a2 2 0 0 1-1.900 1.300H9.500a2 2 0 0 1-1.900-1.300z"/><path d="M9.500 7c-1-1.300 1-2.200 0-3.800M14.500 7c-1-1.300 1-2.200 0-3.800"/>');
   const chevron = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const sun = '<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.200M12 19.300v2.200M2.500 12h2.200M19.300 12h2.200M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M18.700 5.300l-1.600 1.600M6.900 17.100l-1.600 1.600"/>', cloud = y => `<path d="M7 ${y}h10a4 4 0 0 0 .5-7.960A6 6 0 0 0 6 ${y - 7.6}A3.900 3.900 0 0 0 7 ${y}z"/>`;
   const skies = Object.entries({ sun, moon: '<path d="M20 14.500A8.300 8.300 0 0 1 9.500 4a8.300 8.300 0 1 0 10.500 10.500z"/>', cloud: cloud(18), rain: cloud(15) + '<path d="M8.500 18l-1 3M12.500 18l-1 3M16.500 18l-1 3"/>' }).map(([k, d]) => `<svg class="ic ${k}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`).join('');
@@ -44,7 +43,7 @@ export function render(words, missing = () => {}) {
   <div class="stage"><div class="intro">
     <div><h1>${t('مجلس فيصل', 'b')}</h1>
     <p class="lead">${t(COUNT + '، كلها في هذه الصفحة.')}</p></div>
-    <div class="calls"><button class="btn cream" type="button" id="coffee-go">${finjan}${t('اقلط، القهوة جاهزة')}</button><a class="down" href="#now" aria-label="انزل إلى بقية الصفحة">${arrow}</a></div>
+    <a class="down" href="#now" aria-label="انزل إلى بقية الصفحة">${arrow}</a>
   </div>
   <figure class="shela film">${video('shela', 'فيديو شيلة العمرو')}${sound('shela', 'شغّل الشيلة', 'main')}</figure></div>
 </section>
@@ -106,9 +105,6 @@ export function render(words, missing = () => {}) {
   </ol>
   <button class="btn main shut" type="button">${t('تمام')}</button>
 </div></dialog>
-<dialog id="coffee" aria-label="قهوة الضيف"><div class="pour"><video id="v-coffee" src="/media/coffee.mp4" poster="/media/coffee.jpg" width="640" height="800" playsinline preload="none" aria-label="دلة تصب القهوة في الفنجال"></video><img class="dry" src="/media/coffee.jpg" width="640" height="800" alt="" loading="lazy"><i class="steam"></i><i class="steam"></i><button class="shut" type="button" aria-label="إغلاق">${cross}</button></div>
-  <div class="cup"><div aria-live="polite">${[[1, 'فنجال الضيف', 'حيّاك الله في مجلس فيصل'], [2, 'فنجال الكيف', 'شكل القهوة أعجبتك'], [3, 'فنجال السيف', 'الحين صرت منّا وفينا'], [4, 'فنجال زيادة', 'زادك الله من فضله'], ['done', 'بالعافية', 'المجلس مجلسك، حيّاك الله بأي وقت'], ['off', 'القهوة تحتاج إنترنت', 'ارجع لها إذا رجع الاتصال']].map(([k, a, b]) => `<div data-cup="${k}" hidden><h2>${t(a, 'b')}</h2><p>${t(b)}</p></div>`).join('')}</div>
-  <div id="cup-acts" hidden><button class="btn main" type="button" id="cup-drink">${t('اشرب الفنجال')}</button><button class="btn main" type="button" id="cup-more">${t('زدني')}</button><button class="btn" type="button" id="cup-shake">${t('هزّ الفنجال')}</button><button class="btn main shut" type="button" id="cup-back">${t('رجوع للمجلس')}</button></div>
-  <p class="hint">${t('المضيف يصب لك حتى تهزّ الفنجال')}</p></div></dialog>
+<template id="hello">${HELLO.map(h => `<p class="say him hi">${t(h)}</p>`).join('')}</template>
 <template id="ink">${INK.map(w => `<i data-w="${w}">${one(w, 'm')}</i>`).join('')}</template>`;
 }
