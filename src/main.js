@@ -22,7 +22,6 @@ const ART = {
   screens: s => link(s, desk(s) + phone(s)),
   quiet: s => link(s, phone(s)),
   book: s => link(s, `<span class="book"><i></i><b></b><img src="${B}shots/fahad-cover.webp" width="520" height="739" alt="غلاف كتاب التطوير الأنقى والأرقى" loading="lazy"></span>` + phone(s)),
-  words: () => '',
   wide: s => link(s, `<span class="slab pano">${img(s.id, 'd', 1600, 900, 'لقطة من لعبة سيارة خالد')}</span>`),
 };
 $('#sites').innerHTML = SITES.map((s, i) => `<section class="site ${s.kind}" id="${s.id}" style="--c:${s.color}" data-c="${s.color}">
