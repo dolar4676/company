@@ -1,4 +1,5 @@
 import { startNow } from './now.js';
+import { startSeason } from './season.js';
 import { startChat } from './chat.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -29,4 +30,4 @@ const paint = src => { try { g.drawImage(src, 0, 0, 24, 24); } catch { /* الإ
 still.onload = () => paint(still); still.src = shela.poster;
 setInterval(() => { if (!document.hidden && !shela.paused && shela.readyState > 1) { g.globalAlpha = .12; paint(shela); g.globalAlpha = 1; } }, 80);
 
-startNow(); startChat(calm);
+startNow(); startSeason(); startChat(calm);

@@ -3,17 +3,20 @@ import { Coordinates, CalculationMethod, PrayerTimes } from 'adhan';
 import { PLACE, PRAYERS, DAYS, MONTHS, sky } from './laseeb.js';
 
 const $ = s => document.querySelector(s);
-const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
-const parts = (d, o) => Object.fromEntries(new Intl.DateTimeFormat('en-u-nu-latn' + (o.hijri ? '-ca-islamic-umalqura' : ''), { timeZone: PLACE.zone, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(d).map(p => [p.type, parseInt(p.value)]));
+export const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const maker = c => new Intl.DateTimeFormat('en-u-nu-latn' + c, { timeZone: PLACE.zone, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
+const forms = [maker(''), maker('-ca-islamic-umalqura')];
+/** التاريخ والساعة بتوقيت اللسيب، ميلاديًا أو هجريًا. */
+export function date(d, hijri = false) { const p = Object.fromEntries(forms[+hijri].formatToParts(d).map(p => [p.type, parseInt(p.value)])); if (!hijri) p.week = new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay(); return p; }
 
 /** أوقات اليوم الذي تقع فيه اللحظة d بتوقيت اللسيب، بطريقة أم القرى. */
 export function times(d) {
-  const g = parts(d, {}), way = CalculationMethod.UmmAlQura();
-  if (parts(d, { hijri: true }).month === 9) way.adjustments.isha = 30; // العشاء في رمضان بعد المغرب بساعتين
+  const g = date(d), way = CalculationMethod.UmmAlQura();
+  if (date(d, true).month === 9) way.adjustments.isha = 30; // العشاء في رمضان بعد المغرب بساعتين
   return new PrayerTimes(new Coordinates(PLACE.lat, PLACE.lon), new Date(g.year, g.month - 1, g.day), way);
 }
-export const clock = d => { const p = parts(d, {}); return ar(`${p.hour % 12 || 12}:${String(p.minute).padStart(2, '0')}`); };
-export function hijri(d) { const h = parts(d, { hijri: true }), g = parts(d, {}); return `${DAYS[new Date(g.year, g.month - 1, g.day).getDay()]} ${ar(h.day)} ${MONTHS[h.month - 1]} ${ar(h.year)} هـ`; }
+export const clock = d => { const p = date(d); return ar(`${p.hour % 12 || 12}:${String(p.minute).padStart(2, '0')}`); };
+export function hijri(d) { const h = date(d, true), g = date(d); return `${DAYS[g.week]} ${ar(h.day)} ${MONTHS[h.month - 1]} ${ar(h.year)} هـ`; }
 export function left(ms) {
   const all = Math.ceil(ms / 60000), h = Math.floor(all / 60), m = all % 60;
   const H = h === 0 ? '' : h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h < 11 ? `${ar(h)} ساعات` : `${ar(h)} ساعة`;
@@ -23,8 +26,8 @@ export function left(ms) {
 
 /* يكتب نصًا متغيّرًا بأشكال خط ثمانية المخزّنة في الصفحة */
 const ink = document.getElementById('ink')?.content, cache = {};
-const glyph = w => (cache[w] ??= ink.querySelector(`[data-w="${w}"]`)?.firstElementChild)?.cloneNode(true) ?? document.createTextNode(w);
-function write(el, text) {
+const glyph = w => (cache[w] ??= ink?.querySelector(`[data-w="${w}"]`)?.firstElementChild)?.cloneNode(true) ?? document.createTextNode(w);
+export function write(el, text) {
   if (el.dataset.text === text) return; el.dataset.text = text;
   const sr = document.createElement('span'), t = document.createElement('span'); sr.className = 'sr'; sr.textContent = text; t.className = 't'; t.ariaHidden = 'true';
   for (const w of text.split(' ')) {
@@ -43,7 +46,7 @@ function upcoming(now) {
 }
 /** حالة اللسيب الآن نصًا، تُرسل مع كل سؤال: خادم اللسيباوي يحسب المتبقي على الصلاة بتوقيت غير توقيتنا. */
 export function live() {
-  const now = new Date(), { rows, i, at } = upcoming(now), h = parts(now, {}).hour;
+  const now = new Date(), { rows, i, at } = upcoming(now), h = date(now).hour;
   const w = $('#weather').hidden ? '' : ` الطقس: ${$('#sky').dataset.text}، والحرارة ${$('#temp').dataset.text}.`;
   return `الساعة الآن في اللسيب ${clock(now)} ${h < 12 ? 'صباحًا' : 'مساءً'}، ${hijri(now)}. أوقات اليوم: ${PRAYERS.map(([, n], k) => `${n} ${clock(rows[k])}`).join('، ')}. الصلاة القادمة ${PRAYERS[i][1]} ${left(at - now)}.${w}`;
 }

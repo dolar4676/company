@@ -1,7 +1,7 @@
 // يبني محتوى الصفحة وقت البناء. كل كلمة تُرسم شكلًا بخط ثمانية من words.json،
 // والنص الحقيقي يبقى مخفيًا لقارئ الشاشة ولمحركات البحث.
 import { SITES, COUNT, EMAIL } from './sites.js';
-import { PRAYERS, INK, ASKS } from './laseeb.js';
+import { PRAYERS, INK, ASKS, EARTH, SATELLITE } from './laseeb.js';
 
 export function render(words, missing = () => {}) {
   const one = (w, k) => {
@@ -31,6 +31,7 @@ export function render(words, missing = () => {}) {
   </div></li>`;
 
   const arrow = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13.500M6 13l6 6 6-6"/></svg>';
+  const chevron = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const sun = '<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.200M12 19.300v2.200M2.500 12h2.200M19.300 12h2.200M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M18.700 5.300l-1.600 1.600M6.900 17.100l-1.600 1.600"/>', cloud = y => `<path d="M7 ${y}h10a4 4 0 0 0 .5-7.960A6 6 0 0 0 6 ${y - 7.6}A3.900 3.900 0 0 0 7 ${y}z"/>`;
   const skies = Object.entries({ sun, moon: '<path d="M20 14.500A8.300 8.300 0 0 1 9.500 4a8.300 8.300 0 1 0 10.500 10.500z"/>', cloud: cloud(18), rain: cloud(15) + '<path d="M8.500 18l-1 3M12.500 18l-1 3M16.500 18l-1 3"/>' }).map(([k, d]) => `<svg class="ic ${k}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`).join('');
 
@@ -50,7 +51,22 @@ export function render(words, missing = () => {}) {
     <ul class="times">${PRAYERS.map(([k, n]) => `<li>${t(n)}<b id="t-${k}"></b></li>`).join('')}</ul>
     <div class="weather" id="weather" hidden>${skies}<p class="big" id="temp"></p><p id="sky"></p></div>
   </div>
-  <a class="btn ask-go" href="#ask">${t('اسأل اللسيباوي')}${arrow}</a>
+<div class="more">
+    <article class="tile ramadan" id="ramadan" hidden><h3 id="r-title"></h3><p class="big" id="r-big"></p><p id="r-label"></p>
+      <ul id="r-times"><li><span id="r-s"></span><b id="r-suhoor"></b></li><li><span id="r-i"></span><b id="r-iftar"></b></li></ul>
+      <button class="btn" type="button" id="imsak-go" aria-expanded="false" aria-controls="imsak">${t('إمساكية رمضان')}${chevron}</button>
+      <svg class="crescent" viewBox="0 0 100 100" aria-hidden="true"><path d="M62 8a44 44 0 1 0 30 58A36 36 0 0 1 62 8z"/></svg></article>
+    <div id="imsak" hidden></div>
+    <article class="tile qibla"><h3>${t('القبلة')}</h3>
+      <div class="ring"><svg id="dial" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M60 ${a % 90 ? 9 : 8}v${a % 90 ? 4 : 8}" transform="rotate(${a} 60 60)"/>`).join('')}<path class="north" d="M60 16l5 9h-10z"/><g id="needle"><path class="hand" d="M60 60V38"/><rect class="kaaba" x="50" y="20" width="20" height="20" rx="2"/><path class="belt" d="M50 26.500h20"/></g><circle class="pin" cx="60" cy="60" r="3.500"/></svg></div>
+      <p class="mid" id="q-say" aria-live="polite"></p><p id="q-sub"></p><button class="btn" type="button" id="q-go" hidden>${t('شغّل البوصلة')}</button></article>
+    <article class="tile"><h3>${t('قريبًا')}</h3><ul id="soon"></ul></article>
+    <article class="tile above"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.500s7-6.300 7-11.500a7 7 0 0 0-14 0c0 5.200 7 11.500 7 11.500z"/><circle cx="12" cy="10" r="2.600"/></svg>
+      <div><h3>${t('اللسيب من الأعلى')}</h3><p>${t('شوف الديرة من الجو')}</p></div>
+      <div class="two"><a class="btn main" href="${EARTH}" target="_blank" rel="noopener">${t('جوجل إيرث')}</a><a class="btn" href="${SATELLITE}" target="_blank" rel="noopener">${t('خرائط جوجل')}</a></div></article>
+  </div>
+  <p class="note">${t('الأوقات بتوقيت اللسيب، والتواريخ حسب تقويم أم القرى.')}</p>
+  <a class="btn ask-go" href="#ask">${t('اسأل اللسيباوي AI')}${arrow}</a>
 </section>
 <section class="sites" id="sites" tabindex="-1">
   <h2>${t('المواقع', 'b')}</h2>
@@ -66,7 +82,7 @@ export function render(words, missing = () => {}) {
 </section>
 </main>
 <footer class="end">
-  <a class="mail" href="mailto:${EMAIL}" aria-label="راسلني على البريد: ${EMAIL}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.500 7 8.500 6 8.500-6"/></svg><bdi dir="ltr">${t(EMAIL)}</bdi></a>
+  <a class="mail" href="mailto:${EMAIL}" aria-label="راسلني على البريد" title="راسلني"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.500 7 8.500 6 8.500-6"/></svg></a>
 </footer>
 <template id="ink">${INK.map(w => `<i data-w="${w}">${one(w, 'm')}</i>`).join('')}</template>`;
 }
