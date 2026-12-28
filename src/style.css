@@ -33,7 +33,8 @@ h1, h2, h3 { font-size: inherit; font-weight: inherit; }
 #fire { position: absolute; max-width: none; visibility: hidden; pointer-events: none; -webkit-mask: linear-gradient(90deg, #0000, #000 12%, #000 88%, #0000), linear-gradient(#0000, #000 10%, #000 97%, #0000); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #0000, #000 12%, #000 88%, #0000), linear-gradient(#0000, #000 10%, #000 97%, #0000); mask-composite: intersect; } #fire::-webkit-media-controls-start-playback-button { display: none; }
 .stage { position: relative; display: grid; gap: 26px; max-width: 1280px; margin-inline: auto; padding: clamp(14px, 3svh, 40px) var(--pad) 36px; }
 .intro { display: flex; flex-direction: column; justify-content: space-between; min-height: 119vw; text-align: center; }
-h1 { font-size: clamp(46px, 15.600vw, 96px); line-height: 1.32; } .intro .t { filter: drop-shadow(0 2px 14px #030a18b0); }
+/* الاسم ثلاث كلمات: سطران في الجوال، وسطر واحد في غيره */
+h1 { font-size: clamp(46px, 15.600vw, 96px); line-height: 1.24; padding-bottom: .16em; } .intro .t { filter: drop-shadow(0 2px 14px #030a18b0); }
 .lead { font-size: clamp(17px, 5.400vw, 26px); line-height: 1.5; margin-top: 2px; }
 .down { display: none; }
 .shela { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; border-radius: 12px; overflow: hidden; border: 1px solid #ffffff2e; background: #0b0b0f; }
@@ -126,7 +127,7 @@ h3 { font-size: 27px; line-height: 1.35; }
 .sheet small { display: block; font-size: 17px; color: var(--text-2); } .sheet > .btn { width: 100%; }
 #steps[data-on=ios] .for-android, #steps[data-on=android] .for-ios, #steps:not(.out) .safari { display: none; } #steps:not(.out) .safari + li { border-top: 0; }
 
-@media (min-width: 600px) and (max-width: 899px) { .scene { height: 660px; } .intro { min-height: 540px; } }
+@media (min-width: 600px) and (max-width: 899px) { .scene { height: 660px; } .intro { min-height: 540px; } h1 { font-size: 10.400vw; } }
 @media (min-width: 700px) {
   #imsak { grid-template-columns: repeat(3, 1fr); }
   .cards { grid-template-columns: 1fr 1fr; } .media { min-height: 100%; } .card { grid-row: span 2; grid-template-rows: subgrid; gap: 0; } .cards { row-gap: 0; } .card { margin-bottom: 24px; }
@@ -135,7 +136,7 @@ h3 { font-size: 27px; line-height: 1.35; }
 @media (min-width: 900px) {
   .scene { inset: 0; height: auto; } .scene::after { inset-block-start: 80%; }
   .stage { grid-template-columns: 1fr auto; align-items: center; gap: 48px; min-height: max(560px, calc(100svh - 112px)); padding-block: 26px; }
-  .intro { text-align: start; align-self: stretch; min-height: 0; } h1 { font-size: clamp(72px, 8.600vw, 136px); line-height: 1.28; } .lead { font-size: clamp(24px, 2.200vw, 32px); margin-top: 4px; }
+  .intro { text-align: start; align-self: stretch; min-height: 0; container-type: inline-size; } h1 { font-size: min(11.600cqw, 128px); line-height: 1.28; white-space: nowrap; } .lead { font-size: clamp(24px, 2.200vw, 32px); margin-top: 4px; }
   .down { display: inline-grid; margin-bottom: 8px; place-items: center; width: 58px; height: 58px; border: 1px solid #ffffff3d; border-radius: 50%; background: #ffffff1f; }
   .shela { max-width: 52vw; } .shela video { max-width: 100%; max-height: clamp(360px, 100svh - 310px, 660px); }
   h2 { font-size: 52px; } .top { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; } .top p { font-size: 23px; }
