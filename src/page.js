@@ -42,7 +42,7 @@ export function render(words, missing = () => {}) {
 <section class="hero" id="top">
   <div class="scene"><picture><source media="(min-width: 600px)" srcset="/scene/wide.webp"><img src="/scene/tall.webp" width="1080" height="1720" alt="بيت شعر وجلسة عربية حول النار في ليلة مليئة بالنجوم" fetchpriority="high"></picture><canvas id="fire" aria-hidden="true"></canvas></div>
   <div class="stage"><div class="intro">
-    <div><h1>${t('مجلس فيصل', 'b')}</h1>
+    <div><h1>${t('مجلس اللسيباوي AI', 'b')}</h1>
     <p class="lead">${t(COUNT + '، كلها في هذه الصفحة.')}</p></div>
     <a class="down" href="#now" aria-label="انزل إلى بقية الصفحة">${arrow}</a>
   </div>
@@ -89,10 +89,10 @@ export function render(words, missing = () => {}) {
   <button class="btn main" type="button" id="install" hidden>${down}${t('ثبّت التطبيق')}</button>
   <a class="mail" href="mailto:${EMAIL}" aria-label="راسلني على البريد" title="راسلني"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.500 7 8.500 6 8.500-6"/></svg></a>
 </footer>
-<aside id="bar" hidden aria-label="تثبيت التطبيق"><img src="/icon.svg" width="48" height="48" alt=""><p>${t('مجلس فيصل', 'b')}<span>${t('ثبّته على جوالك')}</span></p>
+<aside id="bar" hidden aria-label="تثبيت التطبيق"><img src="/icon.svg" width="48" height="48" alt=""><p>${t('مجلس اللسيباوي AI', 'b')}<span>${t('ثبّته على جوالك')}</span></p>
   <button class="btn main" type="button" id="bar-go">${t('تثبيت')}</button><button type="button" id="bar-x" aria-label="إغلاق">${cross}</button></aside>
 <dialog id="steps" aria-labelledby="steps-t"><div class="sheet">
-  <div class="sheet-top"><img src="/icon.svg" width="56" height="56" alt=""><h2 id="steps-t">${t('ثبّت مجلس فيصل', 'b')}</h2><button class="shut" type="button" aria-label="إغلاق">${cross}</button></div>
+  <div class="sheet-top"><img src="/icon.svg" width="56" height="56" alt=""><h2 id="steps-t">${t('ثبّت مجلس اللسيباوي AI', 'b')}</h2><button class="shut" type="button" aria-label="إغلاق">${cross}</button></div>
   <ol class="for-ios">
     <li class="safari">${compassIcon}<p>${t('افتح الصفحة في متصفح سفاري')}</p></li>
     <li>${share}<p>${t('اضغط زر المشاركة')}<small>${t('إذا ما شفته، اضغط زر النقاط الثلاث أولًا')}</small></p></li>

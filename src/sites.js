@@ -26,7 +26,7 @@ export const SITES = [
   { id: 'coding', url: 'https://coding4676.vercel.app', color: '#0c5f58', name: 'كودِنغ بالذكالي',
     what: 'ابنِ موقعك بالذكاء الاصطناعي',
     facts: ['لمن لم يكتب سطرًا برمجيًا من قبل', '٦ مسارات بالتدريج', 'من الفكرة إلى موقع منشور'] },
-  { id: 'game', url: 'https://sayarat-khaled.pages.dev', color: '#d9b183', name: 'سيارة خالد العجيبة', go: 'العب الآن', game: true,
+  { id: 'game', url: 'https://sayarat-khaled.pages.dev', color: '#d9b183', name: 'سيارة خالد الريداوية', go: 'العب الآن', game: true,
     what: 'لعبة سيارات في النفود',
     facts: ['سيارة تصير طيارة وتصير قاربًا', 'حيران ضاعت وتدوّر أمها'] },
 ];
