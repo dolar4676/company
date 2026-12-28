@@ -40,7 +40,7 @@ export function render(words, missing = () => {}) {
 
   return `<main>
 <section class="hero" id="top">
-  <div class="scene"><picture><source media="(min-width: 600px)" srcset="/scene/wide.webp"><img src="/scene/tall.webp" width="1080" height="1720" alt="بيت شعر وجلسة عربية حول النار في ليلة مليئة بالنجوم" fetchpriority="high"></picture><canvas id="fire" aria-hidden="true"></canvas></div>
+  <div class="scene"><picture><source media="(min-width: 600px)" srcset="/scene/wide.webp"><img src="/scene/tall.webp" width="1080" height="1720" alt="بيت شعر وجلسة عربية حول النار في ليلة مليئة بالنجوم" fetchpriority="high"></picture><video id="fire" src="/scene/fire.mp4" poster="/scene/fire.jpg" width="604" height="480" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
   <div class="stage"><div class="intro">
     <div><h1>${t('مجلس فيصل', 'b')}</h1>
     <p class="lead">${t(COUNT + '، كلها في هذه الصفحة.')}</p></div>
