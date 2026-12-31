@@ -3,6 +3,7 @@ import { SITES } from './sites.js';
 import { live } from './now.js';
 import { seasonText } from './season.js';
 import { HELLO } from './laseeb.js';
+import { BOOK, openBook, find, brief, asksOrigin, pages, url } from './ansab.js';
 
 const ME = 'شبّيك لبّيك، اللسيباوي AI بين يديك. أنا خادم لأفراد عائلة العمرو، وش أقدر أسوي لك اليوم؟';
 function welcome() {
@@ -14,6 +15,7 @@ function welcome() {
 const place = () => `معلومات لك قبل أن نبدأ، لا تذكرها إلا إذا سُئلت عنها:
 - المحادثة داخل صفحة «مجلس اللسيباوي AI»، وليست داخل موقع العائلة. موقع العائلة متوقف حاليًا، فلا تُحِل أحدًا إلى أقسامه.
 - فقط إذا سُئلت عن نسب شخص أو قرابة لا تعرفها، قل إنها غير متوفرة عندك هنا، ولا تخمّن.
+- أنساب أسر القصيم وحائل: نعطيك نص الأسرة من كتاب «${BOOK}» قبل السؤال، فاختصره. وإن لم يصلك نص أسرة فلا تذكر نسبها من معرفتك العامة أبدًا، واطلب اسم الأسرة كاملًا. أما عمرو اللسيب فجوابهم من معلومات العائلة عندك.
 - ${live()} هذه الأوقات هي الصحيحة، فاعتمدها وحدها إذا سُئلت عن الصلاة أو الوقت، واترك أي رقم غيرها.
 - ${seasonText(new Date())}
 - في الصفحة شيلة العمرو، وأوقات الصلاة والطقس، وهذه المواقع:
@@ -29,7 +31,19 @@ const clean = s => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, '').rep
 export function startChat(calm) {
   const $ = s => document.querySelector(s), log = $('#log'), form = $('#say'), box = $('#q'), asks = $('#asks');
   const hi = welcome(), hello = HELLO[hi], past = [];
-  let busy = false;
+  let busy = false, talk = null;   // talk: آخر أسرة سُئل عنها، ليفهم «ومن أعلامهم؟» بعدها
+  // يفتح كتاب الأنساب إذا كان السؤال عن أسرة
+  async function lookup(q) {
+    const origin = asksOrigin(q), short = talk && /^(طيب|و?ش عن|و(ال|لل|عائل|عايل|أسر|اسر))/.test(q);   // «طيب والسويد؟»
+    if (!origin && !talk) return null;
+    let r;
+    try { r = find(await openBook(), q); } catch { return origin ? { note: `تعذّر فتح كتاب «${BOOK}» الآن. إن كان السؤال عن نسب أسرة غير عمرو اللسيب، فقل إن الكتاب ما فتح معك واطلب المحاولة بعد قليل، ولا تذكر نسبًا.` } : null; }
+    if (r.hits.length && (origin || short)) { talk = { note: brief(r), left: 2 }; return { note: talk.note, from: r.hits }; }
+    if (origin && r.unknown) { talk = null; return { note: brief(r) }; }
+    if (talk && talk.left--) return { note: talk.note };
+    talk = null; return null;
+  }
+  const source = from => { const p = document.createElement('p'); p.className = 'src'; from.forEach(f => { const a = document.createElement('a'); a.href = url(f); a.textContent = `${f.n}، ${pages(f)}`; p.append(a); }); p.prepend(`من كتاب «${BOOK}»: `); return p; };
   const down = () => { log.scrollTop = log.scrollHeight; };
   const add = (who, text) => { const p = document.createElement('p'); p.className = 'say ' + who; p.dir = 'auto'; p.textContent = text; log.append(p); down(); return p; };
   log.append($('#hello').content.children[hi]); add('him', ME);
@@ -43,17 +57,18 @@ export function startChat(calm) {
   async function ask(q) {
     q = q.trim(); if (!q || busy) return;
     busy = true; form.classList.add('busy'); asks.hidden = true; box.value = ''; add('me', q);
-    const wait = add('him wait', FAMILY.test(q) ? 'يبحث في معلومات العائلة' : 'يفكّر في الجواب');
+    const wait = add('him wait', asksOrigin(q) && !/عمرو/.test(q) ? 'يبحث في كتاب الأنساب' : FAMILY.test(q) ? 'يبحث في معلومات العائلة' : 'يفكّر في الجواب');
     let reply = '', why = 'ما وصل سؤالك. تأكد من الإنترنت وجرّب مرة ثانية.';
+    const book = await lookup(q), extra = book ? [{ role: 'user', text: book.note }, { role: 'model', text: 'وصلني النص، وبجاوب منه باختصار.' }] : [];
     try {
       const r = await fetch('/api/laseebawi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(45000),
-        body: JSON.stringify({ message: q, history: [{ role: 'user', text: place() }, { role: 'model', text: `${hello} ${ME}` }, ...past.slice(-10)] }) });
+        body: JSON.stringify({ message: q, history: [{ role: 'user', text: place() }, { role: 'model', text: `${hello} ${ME}` }, ...past.slice(book ? -8 : -10), ...extra] }) });
       if (r.status === 429) why = 'كثرت الأسئلة على اللسيباوي الآن. جرّب بعد دقيقتين.';
       else if (!r.ok) why = 'اللسيباوي ما قدر يرد الآن. جرّب بعد قليل.';
       else reply = clean((await r.json()).reply || '');
     } catch { /* يبقى سبب انقطاع الإنترنت */ }
     wait.remove();
-    if (reply) { past.push({ role: 'user', text: q }, { role: 'model', text: reply }); const p = add('him', ''); p.ariaBusy = 'true'; await type(p, reply); link(p); down(); p.ariaBusy = 'false'; }
+    if (reply) { past.push({ role: 'user', text: q }, { role: 'model', text: reply }); const p = add('him', ''); p.ariaBusy = 'true'; await type(p, reply); link(p); if (book?.from && [BOOK, ...book.from.map(f => f.n.replace(/^ال/, ''))].some(n => reply.includes(n))) p.append(source(book.from)); down(); p.ariaBusy = 'false'; }
     else { add('him bad', why); if (!box.value) box.value = q; }
     busy = false; form.classList.remove('busy');
   }

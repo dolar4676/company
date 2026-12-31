@@ -15,7 +15,7 @@ const page = {
   },
 };
 
-const proxy = { '/api': { target: 'https://amr-orpin.vercel.app', changeOrigin: true } }; // للتجربة على الجهاز؛ على الموقع يقوم بها vercel.json
+const proxy = { '/api/ansab': { target: 'https://ansab2030.vercel.app', changeOrigin: true, rewrite: () => '/data/families.json' }, '/api': { target: 'https://amr-orpin.vercel.app', changeOrigin: true } }; // للتجربة على الجهاز؛ على الموقع يقوم بها vercel.json
 
 export default defineConfig({
   base: './', // مسارات نسبية: تعمل على أي رابط أو مجلد

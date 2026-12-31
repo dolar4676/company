@@ -1,4 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/api/laseebawi", "destination": "https://amr-orpin.vercel.app/api/laseebawi" }]
+  "rewrites": [{ "source": "/api/laseebawi", "destination": "https://amr-orpin.vercel.app/api/laseebawi" }, { "source": "/api/ansab", "destination": "https://ansab2030.vercel.app/data/families.json" }]
 }
