@@ -80,7 +80,8 @@ export function render(words, missing = () => {}) {
   <div class="top"><h2>${t('اللسيباوي AI', 'b')}</h2><p>${t('اسأله عن العائلة، أو عن أي شيء.')}</p></div>
   <div class="chat">
     <div id="log" role="log" tabindex="0" aria-label="المحادثة مع اللسيباوي"></div>
-    <div id="asks">${ASKS.map(q => `<button class="btn" type="button" data-q="${q}">${t(q)}</button>`).join('')}<button class="btn" type="button" id="more" aria-expanded="false">${t('أسئلة أكثر')}${chevron}</button></div>
+    <div id="asks"><div class="kinds">${ASKS.map(([k], i) => `<button type="button" aria-pressed="${!i}" aria-controls="set-${i}">${t(k)}</button>`).join('')}</div>
+    <div class="sets">${ASKS.map(([k, qs], i) => `<div class="set${i ? '' : ' on'}" id="set-${i}" role="group" aria-label="${k}">${qs.map(q => `<button class="btn" type="button" data-q="${q}">${t(q)}</button>`).join('')}</div>`).join('')}</div></div>
     <form id="say"><input id="q" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="اكتب سؤالك" aria-label="سؤالك للسيباوي"><button class="btn main" type="submit">${t('أرسل')}</button></form>
   </div>
 </section>

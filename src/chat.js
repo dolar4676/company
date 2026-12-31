@@ -5,6 +5,7 @@ import { seasonText } from './season.js';
 import { HELLO } from './laseeb.js';
 import { openBook, find, brief, asksOrigin } from './ansab.js';
 import { fun } from './fun.js';
+import { topic } from './topics.js';
 
 const ME = 'شبّيك لبّيك، اللسيباوي AI بين يديك. أنا خادم لأفراد عائلة العمرو، وش أقدر أسوي لك اليوم؟';
 function welcome() {
@@ -40,6 +41,7 @@ export function startChat(calm) {
   let busy = false, talk = null;   // talk: آخر أسرة سُئل عنها، ليفهم «ومن أعلامهم؟» بعدها
   // يفتح كتاب الأنساب إذا كان السؤال عن أسرة
   async function lookup(q) {
+    const t = await topic(q); if (t) return talk = { note: t, left: 3, fun: true };
     const origin = asksOrigin(q), short = talk && /^(طيب|و?ش عن|و(ال|لل|عائل|عايل|أسر|اسر))/.test(q);   // «طيب والسويد؟»
     if (!origin && !talk) return null;
     if (!origin && talk.fun) { if (talk.left--) return talk; talk = null; return null; }
@@ -62,7 +64,7 @@ export function startChat(calm) {
   }
   async function ask(q) {
     q = q.trim(); if (!q || busy) return;
-    busy = true; form.classList.add('busy'); box.value = ''; asks.classList.remove('all'); add('me', q); log.scrollIntoView({ block: 'nearest' });
+    busy = true; form.classList.add('busy'); box.value = ''; add('me', q); log.scrollIntoView({ block: 'nearest' });
     const wait = add('him wait', 'يفكّر في الجواب');
     let reply = '', why = 'ما وصل سؤالك. تأكد من الإنترنت وجرّب مرة ثانية.';
     const play = fun(q), book = play ? null : await lookup(q), extra = book ? [...book.note.map(text => ({ role: 'user', text })), { role: 'model', text: book.fun ? 'تم.' : 'تم. بذكر النسب والديرة فقط كأني حافظها، بلا إشارة إلى كتاب ولا نص، وبلا زيادة من عندي.' }] : [];
@@ -80,5 +82,10 @@ export function startChat(calm) {
     busy = false; form.classList.remove('busy');
   }
   form.addEventListener('submit', e => { e.preventDefault(); ask(box.value); });
-  asks.addEventListener('click', e => { const b = e.target.closest('button'); if (b?.id === 'more') { asks.classList.add('all'); asks.children[6].focus({ preventScroll: true }); } else if (b) ask(b.dataset.q); });
+  const kinds = [...asks.querySelectorAll('.kinds button')], sets = [...asks.querySelectorAll('.set')];
+  asks.addEventListener('click', e => {
+    const b = e.target.closest('button'), i = kinds.indexOf(b); if (!b) return;
+    if (i < 0) return ask(b.dataset.q);
+    kinds.forEach((k, j) => k.setAttribute('aria-pressed', j === i)); sets.forEach((s, j) => s.classList.toggle('on', j === i));
+  });
 }
