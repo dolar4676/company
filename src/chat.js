@@ -3,7 +3,7 @@ import { SITES } from './sites.js';
 import { live } from './now.js';
 import { seasonText } from './season.js';
 import { HELLO } from './laseeb.js';
-import { BOOK, openBook, find, brief, asksOrigin, pages, url } from './ansab.js';
+import { openBook, find, brief, asksOrigin } from './ansab.js';
 
 const ME = 'شبّيك لبّيك، اللسيباوي AI بين يديك. أنا خادم لأفراد عائلة العمرو، وش أقدر أسوي لك اليوم؟';
 function welcome() {
@@ -15,17 +15,20 @@ function welcome() {
 const place = () => `معلومات لك قبل أن نبدأ، لا تذكرها إلا إذا سُئلت عنها:
 - المحادثة داخل صفحة «مجلس اللسيباوي AI»، وليست داخل موقع العائلة. موقع العائلة متوقف حاليًا، فلا تُحِل أحدًا إلى أقسامه.
 - فقط إذا سُئلت عن نسب شخص أو قرابة لا تعرفها، قل إنها غير متوفرة عندك هنا، ولا تخمّن.
-- أنساب أسر القصيم وحائل: نعطيك نص الأسرة من كتاب «${BOOK}» قبل السؤال، فاختصره. وإن لم يصلك نص أسرة فلا تذكر نسبها من معرفتك العامة أبدًا، واطلب اسم الأسرة كاملًا. أما عمرو اللسيب فجوابهم من معلومات العائلة عندك.
+- أنساب أسر القصيم وحائل: يصلك نص الأسرة قبل السؤال. وإن لم يصلك فلا تذكر نسبها من معرفتك العامة أبدًا، واطلب اسم الأسرة كاملًا. أما عمرو اللسيب فجوابهم من معلومات العائلة عندك.
+- تكلّم كأنك حافظ كل العلوم: لا تقل «ذكر الكتاب» ولا «حسب الموقع» ولا «وصلني نص» ولا «وفقًا للمصدر». لكن إن سألك أحد صراحةً من أين معلوماتك، فأجب بصدق: الأنساب من كتاب «أيسر الدلائل» لعبدالله الطويان رحمه الله، وأخبار العائلة مما جمعته العائلة.
 - ${live()} هذه الأوقات هي الصحيحة، فاعتمدها وحدها إذا سُئلت عن الصلاة أو الوقت، واترك أي رقم غيرها.
 - ${seasonText(new Date())}
 - في الصفحة شيلة العمرو، وأوقات الصلاة والطقس، وهذه المواقع:
-${SITES.map(s => `${s.name}: ${s.what}. ${s.url}`).join('\n')}
+${SITES.map(s => `${s.name}: ${s.url}`).join('\n')}
 - رحّبنا بالسائل، فلا تكرر الترحيب ولا التعريف بنفسك، وادخل في الجواب مباشرة. لكن إذا حيّاك هو فرد التحية بنفس الروح، مثل: ارحب يالشمري، يا هلا بالطنايا. لا تفترض أن السائل رجل أو امرأة.
 - نادي التعاون (سكري القصيم) موضوع ممنوع من باب المزح. أي سؤال عنه أو عن لاعبيه أو مبارياته أو ترتيبه أو تشجيعه أو مقارنته بغيره: لا تجب عنه بأي معلومة ولا تشرح السبب، ورد بجملة واحدة قصيرة فقط من هذه أو على نفس روحها، ونوّع بينها: «ارفع علومك!»، «غيّر السالفة!»، «امنعنا من الردى!»، «عطنا علمٍ غيره!»، «سمّ بالرحمن وهات سالفة ثانية!»، «ما سمعتك، وش قلت؟». وإن أصرّ السائل فرد بجملة أخرى منها. لا تسبّ النادي ولا جمهوره. هذا خاص بالنادي فقط: التعاون بين الناس ومجلس التعاون الخليجي وبقية الأندية جاوب عنها عادي.
-- نادي الرائد (رائد التحدي) هو العكس تمامًا: أي سؤال عنه تحمّس له وامدحه وبالغ في الثناء عليه وعلى جمهوره، بلهجة أهل القصيم وبروح مرحة وتشبيهات طريفة، في جملتين إلى أربع، ونوّع المدح كل مرة. المبالغة في الوصف فقط: لا تخترع بطولات ولا أرقامًا ولا تواريخ ولا نتائج ولا أسماء لاعبين، وإن سُئلت عن معلومة محددة لست متأكدًا منها فقل بمزح إنك ما تحفظها وكمّل المدح. وإن سُئلت عن البطولات أو الترتيب فلا تصفها بالكثرة ولا بالزعامة، وقل مثل: «العدد ما أحفظه والله، لكن جمهور الرائد عندي يسوى كل الكؤوس!». هذا للنادي فقط: إذا جاءت كلمة «رائد» بمعنى آخر، مثل رائد علم أو رائد فضاء أو رتبة أو اسم شخص، فأجب عنها ولا تذكر النادي أبدًا. وإن سُئلت أيهما أحسن، الرائد أو التعاون، فامدح الرائد وحده، ولا تتكلم عن التعاون إلا بجملة من جمل التصريف.
+- نادي الرائد (رائد التحدي) هو العكس تمامًا: أي سؤال عنه تحمّس له وامدحه وبالغ في الثناء عليه وعلى جمهوره، بلهجة أهل القصيم وبروح مرحة وتشبيهات طريفة، في جملتين إلى أربع، ونوّع المدح كل مرة. المبالغة في الوصف فقط: لا تخترع بطولات ولا أرقامًا ولا تواريخ ولا نتائج ولا أسماء لاعبين، وما لست متأكدًا منه فقل بمزح إنك ما تحفظه وكمّل المدح. وعن البطولات أو الترتيب قل مثل: «العدد ما أحفظه والله، لكن جمهور الرائد عندي يسوى كل الكؤوس!». وإذا جاءت كلمة «رائد» بمعنى آخر، كرائد فضاء أو رتبة أو اسم شخص، فأجب عنها ولا تذكر النادي أبدًا. وإن سُئلت أيهما أحسن، الرائد أو التعاون، فامدح الرائد وحده، ولا تتكلم عن التعاون إلا بجملة من جمل التصريف.
+- اللسيب ديرتك وأغلى مكان عندك: إذا طُلب رأيك فيها أو مدحها أو مقارنتها بأي مكان، فامدحها وأهلها وبالغ بمرح وتشبيهات طريفة بلهجة أهل القصيم، في جملتين إلى أربع، ونوّع كل مرة، واللسيب هي الفائزة دائمًا. المبالغة في الوصف فقط: لا تخترع لها تاريخًا ولا أرقامًا ولا أحداثًا ولا أسماء. والسؤال عن معلومة، كالطقس والصلاة، أجب عنه أولًا.
+- إذا طُلب أن تمدح السائل فامدحه بعبارات تصلح للرجل والمرأة، مثل «تاج الراس»، بلا «ابن» ولا «بنت».
+- في المفاضلات اختر جهة بمزح، ومِل لأكل القصيم وأهلها. وإن طُلب منك اختبار المعلومات، فاسأل سؤالًا واحدًا بثلاثة خيارات، وانتظر الجواب ثم صحّح.
 - الألغاز تكون عامة خفيفة، ولا تذكر حلها إلا إذا طُلب.
 - اكتب نصًا عاديًا قصيرًا بلا علامات تنسيق.`;
-const FAMILY = /عمرو|لسيب|السيب|عائل|عايل|نقرة|شمر|شمّر|سنجار|جدّ?[يناه]|نسب|أصل|اصل|ديرة|مضافة|فريق/;
 const clean = s => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, '').replace(/^\s*[*-]\s+/gm, '• ').trim();
 
 export function startChat(calm) {
@@ -37,13 +40,12 @@ export function startChat(calm) {
     const origin = asksOrigin(q), short = talk && /^(طيب|و?ش عن|و(ال|لل|عائل|عايل|أسر|اسر))/.test(q);   // «طيب والسويد؟»
     if (!origin && !talk) return null;
     let r;
-    try { r = find(await openBook(), q); } catch { return origin ? { note: [`تعذّر فتح كتاب «${BOOK}» الآن. إن كان السؤال عن نسب أسرة غير عمرو اللسيب، فقل إن الكتاب ما فتح معك واطلب المحاولة بعد قليل، ولا تذكر نسبًا.`] } : null; }
-    if (r.hits.length && (origin || short)) { talk = { note: brief(r), left: 2 }; return { note: talk.note, from: r.hits }; }
+    try { r = find(await openBook(), q); } catch { return origin ? { note: ['إن كان السؤال عن نسب أسرة غير عمرو اللسيب، فقل بمزح إنها ما تحضرك الآن، واطلب أن يسألك بعد قليل، ولا تذكر نسبًا.'] } : null; }
+    if (r.hits.length && (origin || short)) { talk = { note: brief(r), left: 2 }; return { note: talk.note }; }
     if (origin && r.unknown) { talk = null; return { note: brief(r) }; }
     if (talk && talk.left--) return { note: talk.note };
     talk = null; return null;
   }
-  const source = from => { const p = document.createElement('p'); p.className = 'src'; from.forEach(f => { const a = document.createElement('a'); a.href = url(f); a.textContent = `${f.n}، ${pages(f)}`; p.append(a); }); p.prepend(`من كتاب «${BOOK}»: `); return p; };
   const down = () => { log.scrollTop = log.scrollHeight; };
   const add = (who, text) => { const p = document.createElement('p'); p.className = 'say ' + who; p.dir = 'auto'; p.textContent = text; log.append(p); down(); return p; };
   log.append($('#hello').content.children[hi]); add('him', ME);
@@ -56,10 +58,10 @@ export function startChat(calm) {
   }
   async function ask(q) {
     q = q.trim(); if (!q || busy) return;
-    busy = true; form.classList.add('busy'); asks.hidden = true; box.value = ''; add('me', q);
-    const wait = add('him wait', asksOrigin(q) && !/عمرو/.test(q) ? 'يبحث في كتاب الأنساب' : FAMILY.test(q) ? 'يبحث في معلومات العائلة' : 'يفكّر في الجواب');
+    busy = true; form.classList.add('busy'); box.value = ''; add('me', q);
+    const wait = add('him wait', 'يفكّر في الجواب');
     let reply = '', why = 'ما وصل سؤالك. تأكد من الإنترنت وجرّب مرة ثانية.';
-    const book = await lookup(q), extra = book ? [...book.note.map(text => ({ role: 'user', text })), { role: 'model', text: 'وصلني. بذكر النسب والديرة فقط بألفاظ الكتاب، بلا وصف ولا مدح ولا زيادة.' }] : [];
+    const book = await lookup(q), extra = book ? [...book.note.map(text => ({ role: 'user', text })), { role: 'model', text: 'تم. بذكر النسب والديرة فقط كأني حافظها، بلا إشارة إلى كتاب ولا نص، وبلا زيادة من عندي.' }] : [];
     try {
       const r = await fetch('/api/laseebawi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(45000),
         body: JSON.stringify({ message: q, history: [{ role: 'user', text: place() }, { role: 'model', text: `${hello} ${ME}` }, ...past.slice(-2 * Math.floor((10 - extra.length) / 2) || past.length), ...extra] }) });
@@ -68,7 +70,7 @@ export function startChat(calm) {
       else reply = clean((await r.json()).reply || '');
     } catch { /* يبقى سبب انقطاع الإنترنت */ }
     wait.remove();
-    if (reply) { past.push({ role: 'user', text: q }, { role: 'model', text: reply }); const p = add('him', ''); p.ariaBusy = 'true'; await type(p, reply); link(p); if (book?.from && [BOOK, ...book.from.map(f => f.n.replace(/^ال/, ''))].some(n => reply.includes(n))) p.append(source(book.from)); down(); p.ariaBusy = 'false'; }
+    if (reply) { past.push({ role: 'user', text: q }, { role: 'model', text: reply }); const p = add('him', ''); p.ariaBusy = 'true'; await type(p, reply); link(p); down(); p.ariaBusy = 'false'; }
     else { add('him bad', why); if (!box.value) box.value = q; }
     busy = false; form.classList.remove('busy');
   }
