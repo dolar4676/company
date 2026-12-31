@@ -6,6 +6,7 @@ import { HELLO } from './laseeb.js';
 import { openBook, find, brief, asksOrigin } from './ansab.js';
 import { fun } from './fun.js';
 import { topic } from './topics.js';
+import { countAsk } from './count.js';
 
 const ME = 'شبّيك لبّيك، اللسيباوي AI بين يديك. أنا خادم لأفراد عائلة العمرو، وش أقدر أسوي لك اليوم؟';
 function welcome() {
@@ -64,7 +65,7 @@ export function startChat(calm) {
   }
   async function ask(q) {
     q = q.trim(); if (!q || busy) return;
-    busy = true; form.classList.add('busy'); box.value = ''; add('me', q); log.scrollIntoView({ block: 'nearest' });
+    busy = true; form.classList.add('busy'); box.value = ''; add('me', q); countAsk(); log.scrollIntoView({ block: 'nearest' });
     const wait = add('him wait', 'يفكّر في الجواب');
     let reply = '', why = 'ما وصل سؤالك. تأكد من الإنترنت وجرّب مرة ثانية.';
     const play = fun(q), book = play ? null : await lookup(q), extra = book ? [...book.note.map(text => ({ role: 'user', text })), { role: 'model', text: book.fun ? 'تم.' : 'تم. بذكر النسب والديرة فقط كأني حافظها، بلا إشارة إلى كتاب ولا نص، وبلا زيادة من عندي.' }] : [];

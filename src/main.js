@@ -3,6 +3,7 @@ import { startSeason } from './season.js';
 import { startFire } from './fire.js';
 import { startInstall } from './install.js';
 import { startChat } from './chat.js';
+import { startCount } from './count.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,4 +33,4 @@ const rise = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecti
 $$('.card').forEach(e => rise.observe(e));
 
 startFire(calm);
-startNow(); startSeason(); startChat(calm); startInstall();
+startNow(); startSeason(); startChat(calm); startInstall(); startCount();
