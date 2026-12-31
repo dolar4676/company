@@ -87,6 +87,7 @@ const WANT = /سؤال|سوال|أسئلة|اسئلة|مسألة|عط|هات|ا�
 let last = '';
 const kind = q => {
   if (q.split(/\s+/).length > 5) return '';
+  const one = { 'رياضيات': 'sum', 'فيزياء': 'physics', 'كيمياء': 'chemistry', 'أحياء': 'biology' }[q]; if (one) return one;
   const riddle = /لغز|ألغاز|الغاز/.test(q), want = riddle || WANT.test(q);
   if (/رياضيات|حساب/.test(q)) return riddle ? 'puzzle' : want ? 'sum' : '';
   if (/فيزيا/.test(q)) return want ? 'physics' : '';
