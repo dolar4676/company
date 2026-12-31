@@ -37,7 +37,7 @@ export function startChat(calm) {
     const origin = asksOrigin(q), short = talk && /^(طيب|و?ش عن|و(ال|لل|عائل|عايل|أسر|اسر))/.test(q);   // «طيب والسويد؟»
     if (!origin && !talk) return null;
     let r;
-    try { r = find(await openBook(), q); } catch { return origin ? { note: `تعذّر فتح كتاب «${BOOK}» الآن. إن كان السؤال عن نسب أسرة غير عمرو اللسيب، فقل إن الكتاب ما فتح معك واطلب المحاولة بعد قليل، ولا تذكر نسبًا.` } : null; }
+    try { r = find(await openBook(), q); } catch { return origin ? { note: [`تعذّر فتح كتاب «${BOOK}» الآن. إن كان السؤال عن نسب أسرة غير عمرو اللسيب، فقل إن الكتاب ما فتح معك واطلب المحاولة بعد قليل، ولا تذكر نسبًا.`] } : null; }
     if (r.hits.length && (origin || short)) { talk = { note: brief(r), left: 2 }; return { note: talk.note, from: r.hits }; }
     if (origin && r.unknown) { talk = null; return { note: brief(r) }; }
     if (talk && talk.left--) return { note: talk.note };
@@ -59,10 +59,10 @@ export function startChat(calm) {
     busy = true; form.classList.add('busy'); asks.hidden = true; box.value = ''; add('me', q);
     const wait = add('him wait', asksOrigin(q) && !/عمرو/.test(q) ? 'يبحث في كتاب الأنساب' : FAMILY.test(q) ? 'يبحث في معلومات العائلة' : 'يفكّر في الجواب');
     let reply = '', why = 'ما وصل سؤالك. تأكد من الإنترنت وجرّب مرة ثانية.';
-    const book = await lookup(q), extra = book ? [{ role: 'user', text: book.note }, { role: 'model', text: 'وصلني النص، وبجاوب منه باختصار.' }] : [];
+    const book = await lookup(q), extra = book ? [...book.note.map(text => ({ role: 'user', text })), { role: 'model', text: 'وصلني. بذكر النسب والديرة فقط بألفاظ الكتاب، بلا وصف ولا مدح ولا زيادة.' }] : [];
     try {
       const r = await fetch('/api/laseebawi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(45000),
-        body: JSON.stringify({ message: q, history: [{ role: 'user', text: place() }, { role: 'model', text: `${hello} ${ME}` }, ...past.slice(book ? -8 : -10), ...extra] }) });
+        body: JSON.stringify({ message: q, history: [{ role: 'user', text: place() }, { role: 'model', text: `${hello} ${ME}` }, ...past.slice(-2 * Math.floor((10 - extra.length) / 2) || past.length), ...extra] }) });
       if (r.status === 429) why = 'كثرت الأسئلة على اللسيباوي الآن. جرّب بعد دقيقتين.';
       else if (!r.ok) why = 'اللسيباوي ما قدر يرد الآن. جرّب بعد قليل.';
       else reply = clean((await r.json()).reply || '');
